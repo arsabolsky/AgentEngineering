@@ -1,0 +1,23 @@
+[project]
+name = "1a-completion"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "arsabolsky", email = "11062264+arsabolsky@users.noreply.github.com" }
+]
+requires-python = ">=3.13"
+dependencies = [
+    "openai>=3.66.0",
+    "python-dotenv>=1.0.0",
+]
+
+[project.scripts]
+1a-completion = "_1a_completion:main"
+
+[tool.uv.build-backend]
+module-name = "_1a_completion"
+
+[build-system]
+requires = ["uv_build>=0.13.13,<0.14.0"]
+build-backend = "uv_build"

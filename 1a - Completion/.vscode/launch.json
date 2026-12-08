@@ -1,0 +1,13 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Run 1a-completion",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "_1a_completion",
+      "console": "integratedTerminal",
+      "justMyCode": true
+    }
+  ]
+}
