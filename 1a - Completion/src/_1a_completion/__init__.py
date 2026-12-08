@@ -54,7 +54,7 @@ def run_model_test(client, model, prompt, supports_reasoning):
 def main() -> None:
     client = Client()
     start = time()
-    prompt = "((1*2) + (3*4) - (5/6)) / 68.42 ="
+    prompt = "Make me a ascii art of a cat with a hat."
     results = []
 
     for model, supports_reasoning in MODELS:
