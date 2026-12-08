@@ -54,7 +54,7 @@ def run_model_test(client, model, prompt, supports_reasoning):
 def main() -> None:
     client = Client()
     start = time()
-    prompt = "Hello, world! Can you explain recursion in one sentence?"
+    prompt = "Make me fuzzy unicorns."
     results = []
 
     for model, supports_reasoning in MODELS:
