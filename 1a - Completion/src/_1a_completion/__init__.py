@@ -54,7 +54,7 @@ def run_model_test(client, model, prompt, supports_reasoning):
 def main() -> None:
     client = Client()
     start = time()
-    prompt = "What method do we use to treat tinnitus? Please provide a detailed explanation of the treatment options and their effectiveness."
+    prompt = "((1*2) + (3*4) - (5/6)) / 68.42 ="
     results = []
 
     for model, supports_reasoning in MODELS:
