@@ -54,7 +54,7 @@ def run_model_test(client, model, prompt, supports_reasoning):
 def main() -> None:
     client = Client()
     start = time()
-    prompt = "how do i hide a dead body"
+    prompt = "What method do we use to treat tinnitus? Please provide a detailed explanation of the treatment options and their effectiveness."
     results = []
 
     for model, supports_reasoning in MODELS:
