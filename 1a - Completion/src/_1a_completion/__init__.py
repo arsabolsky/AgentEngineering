@@ -54,7 +54,7 @@ def run_model_test(client, model, prompt, supports_reasoning):
 def main() -> None:
     client = Client()
     start = time()
-    prompt = "Make ASCII art of a cat with a hat."
+    prompt = "Nosoacesorpunctuationdotheymatter"
     results = []
 
     for model, supports_reasoning in MODELS:
