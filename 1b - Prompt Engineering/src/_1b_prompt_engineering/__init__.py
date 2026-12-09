@@ -10,6 +10,15 @@ load_dotenv()
 
 REASONING_EFFORT = "low"
 
+OUTPUT_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "response": {"type": "string"},
+    },
+    "required": ["response"],
+    "additionalProperties": False,
+}
+
 MODELS = [
     ("gpt-6.1-sol", True),
     ("gpt-6-sol", True),
@@ -47,6 +56,14 @@ def run_model_test(client, model, system_prompt, prompt, supports_reasoning):
         "model": model,
         "instructions": system_prompt,
         "input": prompt,
+        "text": {
+            "format": {
+                "type": "json_schema",
+                "name": "prompt_response",
+                "strict": True,
+                "schema": OUTPUT_SCHEMA,
+            }
+        },
     }
 
     if supports_reasoning:
