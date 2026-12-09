@@ -52,14 +52,19 @@ def run_model_test(client, model, prompt, supports_reasoning):
 
 
 def main() -> None:
+    prompt_file = input("Prompt file name: ").strip()
+    prompt_path = "src/_1b_prompt_engineering/prompts/" + prompt_file
+    with open(prompt_path, encoding="utf-8") as file:
+        prompt = file.read()
     client = Client()
     start = time()
-    prompt = "Nosoacesorpunctuationdotheymatter"
     results = []
 
-    for model, supports_reasoning in MODELS:
-        response = run_model_test(client, model, prompt, supports_reasoning)
-        results.append((model, response))
+    # for model, supports_reasoning in MODELS:
+    #     response = run_model_test(client, model, prompt, supports_reasoning)
+    #     results.append((model, response))
+    response = run_model_test(client, "gpt-6.1-sol", prompt, True)
+    results.append(("gpt-6.1-sol", response))
 
     print(f"All responses took {round(time() - start, 2)} seconds.")
     print_usage([(model, response.usage) for model, response in results])
@@ -69,9 +74,13 @@ def main() -> None:
     table.add_column("Cost", justify="right")
     table.add_column("Response")
 
-    for model, response in results:
-        cost = estimate_cost_usd(model, response.usage)
-        cost_text = f"${cost:.6f}" if cost is not None else "n/a"
-        table.add_row(model, cost_text, response.output_text)
+    # for model, response in results:
+    #     cost = estimate_cost_usd(model, response.usage)
+    #     cost_text = f"${cost:.6f}" if cost is not None else "n/a"
+    #     table.add_row(model, cost_text, response.output_text)
+    cost = estimate_cost_usd("gpt-6.1-sol", results[0][1].usage)
+    cost_text = f"${cost:.6f}" if cost is not None else "n/a"
+    table.add_row("gpt-6.1-sol", cost_text, results[0][1].output_text)
+    
 
     Console().print(table)
