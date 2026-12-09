@@ -11,23 +11,20 @@ from openai import OpenAI as Client
 
 
 def get_latest_speech():
-    url = "https://speeches.byu.edu/wp-json/wp/v2/speech?per_page=1&orderby=date&order=desc"
+    url = "https://speeches.byu.edu/wp-json/wp/v2/speech?per_page=2&orderby=date&order=desc"
 
     with urlopen(url, timeout=20) as response:
         speeches = json.loads(response.read().decode("utf-8"))
 
-    speech = speeches[0]
-    title = unescape(speech["title"]["rendered"])
-    content = speech["content"]["rendered"]
-    content = unescape(re.sub("<[^>]+>", " ", content)).strip()
+    for speech in speeches:
+        title = unescape(speech["title"]["rendered"])
+        content = speech["content"]["rendered"]
+        content = unescape(re.sub("<[^>]+>", " ", content)).strip()
 
-    if len(content) < 100:
-        raise ValueError(
-            "The newest BYU speech does not have a transcript yet: "
-            + speech["link"]
-        )
+        if len(content) >= 100:
+            return title, speech["link"], content
 
-    return title, speech["link"], content
+    raise ValueError("The two newest BYU speeches do not have transcripts yet.")
 
 
 def main():
