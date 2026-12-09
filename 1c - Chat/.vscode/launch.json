@@ -2,10 +2,11 @@
   "version": "0.2.0",
   "configurations": [
     {
-      "name": "Run 1c-chat",
+      "name": "Run 1c chat template",
       "type": "debugpy",
       "request": "launch",
-      "module": "_1c_chat",
+      "module": "_1c_chat.template",
+      "args": ["prompts/template_persona.md"],
       "python": "${workspaceFolder}/.venv/bin/python",
       "console": "integratedTerminal",
       "justMyCode": true,
