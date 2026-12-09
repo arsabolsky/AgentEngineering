@@ -2,11 +2,29 @@
     "version": "0.2.0",
     "configurations": [
         {
+            "name": "Run 1b-prompt-engineering",
+            "type": "debugpy",
+            "request": "launch",
+            "module": "_1b_prompt_engineering",
+            "python": "${workspaceFolder}/.venv/bin/python",
+            "console": "integratedTerminal",
+            "justMyCode": true,
+            "preLaunchTask": "uv sync",
+            "env": {
+                "PYTHONPATH": "${workspaceFolder}/src"
+            }
+        },
+        {
             "name": "Run BYU Speech",
             "type": "debugpy",
             "request": "launch",
             "module": "_1b_prompt_engineering.byu_speech",
-            "console": "integratedTerminal"
+            "console": "integratedTerminal",
+            "python": "${workspaceFolder}/.venv/bin/python",
+            "justMyCode": true,
+            "env": {
+                "PYTHONPATH": "${workspaceFolder}/src"
+            }
         }
     ]
 }
