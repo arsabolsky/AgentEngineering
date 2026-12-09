@@ -5,9 +5,8 @@ import re
 from html import unescape
 from urllib.request import urlopen
 
-from . import run_model_test
-from .usage import print_usage
 from openai import OpenAI as Client
+from .usage import print_usage
 
 
 def get_latest_speech():
@@ -50,12 +49,10 @@ def main():
         instructions = file.read()
 
     client = Client()
-    response = run_model_test(
-        client,
-        "gpt-6.1-sol",
-        instructions,
-        speech_text,
-        True,
+    response = client.responses.create(
+        model="gpt-6.1-sol",
+        instructions=instructions,
+        input=speech_text,
     )
 
     print(response.output_text)
