@@ -35,9 +35,10 @@ def main():
     print("Latest speech:", title)
     print("Source:", link)
 
-    instructions = input("What should AI do with the speech? ").strip()
-    if instructions == "":
-        instructions = "Summarize the speech and list its main ideas."
+    prompt_file = input("Prompt file name: ").strip()
+    prompt_path = "src/_1b_prompt_engineering/prompts/" + prompt_file
+    with open(prompt_path, encoding="utf-8") as file:
+        instructions = file.read()
 
     client = Client()
     response = run_model_test(

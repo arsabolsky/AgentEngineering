@@ -26,5 +26,5 @@ To send the newest BYU Speeches transcript to a model, run:
 uv run byu-speech
 ```
 
-The program asks what the model should do with the speech. If the newest speech
-does not have a transcript yet, it prints the BYU Speeches link instead.
+The program asks for a prompt filename from the prompts folder. If the newest
+speech does not have a transcript yet, it prints the BYU Speeches link instead.
