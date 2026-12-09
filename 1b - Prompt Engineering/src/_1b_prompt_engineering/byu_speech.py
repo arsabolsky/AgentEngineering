@@ -27,11 +27,16 @@ def get_latest_speech():
 
         for speech in speeches:
             title = unescape(speech["title"]["rendered"])
+            speaker_slug = speech["link"].rstrip("/").split("/")[-2]
+            speaker = " ".join(
+                word.capitalize() + ("." if len(word) == 1 else "")
+                for word in speaker_slug.split("-")
+            )
             content = speech["content"]["rendered"]
             content = unescape(re.sub("<[^>]+>", " ", content)).strip()
 
             if len(content) >= 100:
-                return title, speech["link"], content
+                return title, speaker, speech["link"], content
 
         page = page + 1
 
@@ -39,8 +44,9 @@ def get_latest_speech():
 
 
 def main():
-    title, link, speech_text = get_latest_speech()
+    title, speaker, link, speech_text = get_latest_speech()
     print("Latest speech:", title)
+    print("Speaker:", speaker)
     print("Source:", link)
 
     prompt_file = input("Prompt file name: ").strip()
@@ -52,7 +58,8 @@ def main():
     response = client.responses.create(
         model="gpt-6.1-sol",
         instructions=instructions,
-        input=speech_text,
+        input="Title: " + title + "\nSpeaker: " + speaker + "\n\n" + speech_text,
+        # reasoning={"effort": "low"},
     )
 
     print(response.output_text)
