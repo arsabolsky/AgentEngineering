@@ -16,6 +16,7 @@ dependencies = [
 
 [project.scripts]
 1b-prompt-engineering = "_1b_prompt_engineering:main"
+byu-speech = "_1b_prompt_engineering.byu_speech:main"
 
 [tool.uv.build-backend]
 module-name = "_1b_prompt_engineering"

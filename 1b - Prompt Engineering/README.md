@@ -19,3 +19,12 @@ Run the program with:
 ```sh
 uv run 1b-prompt-engineering
 ```
+
+To send the newest BYU Speeches transcript to a model, run:
+
+```sh
+uv run byu-speech
+```
+
+The program asks what the model should do with the speech. If the newest speech
+does not have a transcript yet, it prints the BYU Speeches link instead.
