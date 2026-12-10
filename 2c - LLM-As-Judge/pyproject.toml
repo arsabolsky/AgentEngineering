@@ -1,0 +1,20 @@
+[project]
+name = "2c-llm-as-judge"
+version = "0.1.0"
+description = "Agent Engineering 2c - LLM-As-Judge"
+readme = "README.md"
+authors = [
+    { name = "arsabolsky", email = "11062264+arsabolsky@users.noreply.github.com" }
+]
+requires-python = ">=3.13"
+dependencies = []
+
+[project.scripts]
+2c-llm-as-judge = "_2c_llm_as_judge:main"
+
+[tool.uv.build-backend]
+module-name = "_2c_llm_as_judge"
+
+[build-system]
+requires = ["uv_build>=0.13.13,<0.14.0"]
+build-backend = "uv_build"
