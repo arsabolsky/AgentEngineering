@@ -54,7 +54,8 @@ Run the script to embed both JSONL files:
 uv run 2d-embeddings-corpora
 ```
 
-It saves one compressed `.npz` file per dataset in `embeddings/`. Each file
-contains the record IDs and their vectors. Use the IDs to find the original
-text and metadata in the JSONL files. In VS Code, choose **Embed local corpora**
-from Run and Debug.
+It splits long text into chunks of 300 words with a 30-word overlap. It saves
+one compressed `.npz` file per dataset in `embeddings/`. Each file contains a
+chunk ID, its source record ID, the chunk text, and its vector. Use the source
+record ID to find metadata in the original JSONL files. In VS Code, choose
+**Embed local corpora** from Run and Debug.
