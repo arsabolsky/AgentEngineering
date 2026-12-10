@@ -23,6 +23,19 @@ def chat(model: str, reasoning: str, prompt: str) -> None:
 
     try:
         while True:
+            # Compress the conversation once it exceeds 10 messages.
+            if len(history) > 5:
+                summary_prompt = f"Summarize this conversation between a user and an assistant. Keep the summary concise and preserve important context.\n\n {history}"
+                summary_requested = {
+                    "model": model,
+                    "input": summary_prompt,
+                    "reasoning": {"effort": "max"},
+                }
+                summary_response = client.responses.create(**summary_requested)
+                print(f"SUMMARIZED HISTORY: {summary_response.output_text}")
+                usages.append((model, summary_response.usage))
+                history = [{"role": "system", "content": prompt}]
+                history.append({"role": "assistant", "content": summary_response.output_text})
             try:
                 user_message = input("USER: ")
             except EOFError:
@@ -51,7 +64,7 @@ def main() -> None:
 
     parser = argparse.ArgumentParser(description="Interactive model chat")
     parser.add_argument("prompt_file", type=Path, help="Path to a system prompt file")
-    parser.add_argument("--model", default="gpt-5.6-luna")
+    parser.add_argument("--model", default="gpt-6.1-sol")
     parser.add_argument(
         "--reasoning",
         choices=("none", "low", "medium", "high"),
