@@ -1,0 +1,27 @@
+"""A small Unsloth inference check for EmbeddingGemma."""
+
+# Install Unsloth in a supported GPU environment before running this script.
+from unsloth import FastSentenceTransformer
+
+
+model = FastSentenceTransformer.from_pretrained(
+    "google/embeddinggemma-300m",
+    for_inference=True,
+)
+
+query = "How do I take care of a houseplant?"
+documents = [
+    "Houseplants need the right amount of light and water.",
+    "A bicycle works best when its tires are inflated.",
+    "Check the soil before watering a plant.",
+]
+
+query_embedding = model.encode_query(query)
+document_embeddings = model.encode_document(documents)
+scores = model.similarity(query_embedding, document_embeddings)[0]
+
+print(f"Query: {query}\n")
+for score, document in sorted(
+    zip(scores.tolist(), documents), reverse=True
+):
+    print(f"{score:.3f}  {document}")
