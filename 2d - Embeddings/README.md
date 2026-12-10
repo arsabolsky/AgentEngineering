@@ -25,6 +25,7 @@ card lists it under the Apache 2.0 license.
 │   ├── general-conference/talks.jsonl
 │   ├── standard-works/verses.jsonl
 │   └── README.md
+├── embeddings/                 # Generated vectors; ignored by Git
 ├── pyproject.toml
 ├── uv.lock
 ├── .vscode/
@@ -32,7 +33,8 @@ card lists it under the Apache 2.0 license.
 ├── src/
 │   └── _2d_embeddings/
 │       ├── __init__.py
-│       └── __main__.py
+│       ├── __main__.py
+│       └── embed_corpora.py
 └── README.md
 ```
 
@@ -43,3 +45,16 @@ The normalized corpora for chunking and embedding are in `corpora/`. Both
 JSONL files share the `id`, `source`, `text`, and `metadata` fields. See
 [`corpora/README.md`](corpora/README.md) for record counts, sources, and
 attribution details.
+
+## Embed the corpora
+
+Run the script to embed both JSONL files:
+
+```sh
+uv run 2d-embeddings-corpora
+```
+
+It saves one compressed `.npz` file per dataset in `embeddings/`. Each file
+contains the record IDs and their vectors. Use the IDs to find the original
+text and metadata in the JSONL files. In VS Code, choose **Embed local corpora**
+from Run and Debug.

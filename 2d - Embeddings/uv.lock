@@ -21,11 +21,15 @@ name = "2d-embeddings"
 version = "0.1.0"
 source = { editable = "." }
 dependencies = [
+    { name = "numpy" },
     { name = "sentence-transformers", extra = ["image"] },
 ]
 
 [package.metadata]
-requires-dist = [{ name = "sentence-transformers", extras = ["image"], specifier = ">=6.1.0" }]
+requires-dist = [
+    { name = "numpy", specifier = ">=2.5.5" },
+    { name = "sentence-transformers", extras = ["image"], specifier = ">=6.1.0" },
+]
 
 [[package]]
 name = "annotated-doc"
