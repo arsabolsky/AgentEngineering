@@ -1,0 +1,13 @@
+{"id":"demo:plant-care-1","source":"2d-demo","text":"Healthy houseplants need enough sunlight and regular watering.","metadata":{"reference":"Plant care example A"}}
+{"id":"demo:plant-care-2","source":"2d-demo","text":"Indoor plants grow well when they get light and their soil is watered when dry.","metadata":{"reference":"Plant care example B"}}
+{"id":"demo:bicycle","source":"2d-demo","text":"A bicycle moves on two wheels and uses a chain to transfer power from the pedals.","metadata":{"reference":"Bicycle example"}}
+{"id":"demo:water-english","source":"2d-demo","text":"Water boils at 100 degrees Celsius at sea level.","metadata":{"reference":"Water boiling, English"}}
+{"id":"demo:water-spanish","source":"2d-demo","text":"El agua hierve a 100 grados Celsius al nivel del mar.","metadata":{"reference":"Water boiling, Spanish"}}
+{"id":"demo:add-text","source":"2d-demo","text":"Add two numbers together and return their sum.","metadata":{"reference":"Addition example, plain language"}}
+{"id":"demo:add-code","source":"2d-demo","text":"def add_numbers(a, b):\n    return a + b","metadata":{"reference":"Addition example, Python code"}}
+{"id":"demo:usa-abbrev","source":"2d-demo","text":"USA is a common abbreviation for the United States of America.","metadata":{"reference":"Abbreviation example"}}
+{"id":"demo:usa-full","source":"2d-demo","text":"The United States of America is made up of fifty states.","metadata":{"reference":"Expanded name example"}}
+{"id":"demo:fox-original","source":"2d-demo","text":"The quick brown fox jumps over the lazy dog.","metadata":{"reference":"Spelling example, original"}}
+{"id":"demo:fox-typos","source":"2d-demo","text":"The kwik brown fox jumpd over the lazee dog.","metadata":{"reference":"Spelling example, typos"}}
+{"id":"demo:plant-care-long","source":"2d-demo","text":"A houseplant needs a suitable place in the home. Many plants grow best near a bright window, but strong direct sunlight can burn some leaves. Check the soil before watering. If the top of the soil is still damp, wait and check again later. A pot should have drainage holes so extra water can escape. Leaves that turn yellow may be a sign of too much water, too little light, or another problem. Different plants have different needs, so it helps to learn the name of each plant and check its care instructions. Rotate the pot from time to time so each side receives light. Remove dead leaves and watch for small insects. With steady care, most plants can grow well indoors.","metadata":{"reference":"Long plant care example for chunking"}}
+{"id":"demo:football","source":"2d-demo","text":"The football team practiced passing before its Saturday game.","metadata":{"reference":"Unrelated sports example"}}

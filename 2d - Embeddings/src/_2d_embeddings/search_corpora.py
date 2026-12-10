@@ -10,6 +10,7 @@ from sentence_transformers import SentenceTransformer
 PROJECT_FOLDER = Path(__file__).resolve().parents[2]
 MODEL_ID = "google/embeddinggemma-2"
 RESULT_COUNT = 5
+DEMO_FILE = PROJECT_FOLDER / "corpora/demo_examples.jsonl"
 
 DATASETS = {
     "general_conference": {
@@ -48,6 +49,28 @@ def load_dataset(dataset_key):
         "source_ids": source_ids,
         "texts": texts,
         "metadata": metadata_by_id,
+    }
+
+
+def load_demo_dataset(model):
+    """Embed the small example file for quick experiments."""
+    records = []
+    with DEMO_FILE.open("r", encoding="utf-8") as file:
+        for line in file:
+            records.append(json.loads(line))
+
+    ids = np.array([record["id"] for record in records])
+    texts = np.array([record["text"] for record in records])
+    vectors = model.encode_document(texts.tolist(), convert_to_numpy=True)
+    metadata = {record["id"]: record["metadata"] for record in records}
+
+    return {
+        "name": "Small demo dataset",
+        "vectors": vectors,
+        "ids": ids,
+        "source_ids": ids,
+        "texts": texts,
+        "metadata": metadata,
     }
 
 
@@ -139,17 +162,18 @@ def compare_chunk_sizes(model):
 
 
 def main():
-    print("1. Search the embedded corpora")
-    print("2. Compare two texts")
-    print("3. Compare chunk sizes")
-    mode = input("Choose 1, 2, or 3: ").strip()
+    print("1. Search the small demo dataset")
+    print("2. Search the full corpora")
+    print("3. Compare two texts")
+    print("4. Compare chunk sizes")
+    mode = input("Choose 1, 2, 3, or 4: ").strip()
 
-    if mode not in {"1", "2", "3"}:
-        print("Please choose 1, 2, or 3 next time.")
+    if mode not in {"1", "2", "3", "4"}:
+        print("Please choose 1, 2, 3, or 4 next time.")
         return
 
     datasets = []
-    if mode == "1":
+    if mode == "2":
         print("Choose what to search: 1. General Conference  2. Standard Works  3. Both")
         choice = input("Enter 1, 2, or 3: ").strip()
         choices = {
@@ -175,9 +199,11 @@ def main():
 
     model = SentenceTransformer(MODEL_ID)
 
-    if mode == "2":
-        compare_texts(model)
+    if mode == "1":
+        datasets = [load_demo_dataset(model)]
     elif mode == "3":
+        compare_texts(model)
+    elif mode == "4":
         compare_chunk_sizes(model)
     else:
         while True:
