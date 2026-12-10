@@ -8,6 +8,7 @@ authors = [
 ]
 requires-python = ">=3.13"
 dependencies = [
+    "chromadb>=1.5.9",
     "numpy>=2.5.5",
     "sentence-transformers[image]>=6.1.0",
     "transformers>=5.19.0",
@@ -16,6 +17,7 @@ dependencies = [
 [project.scripts]
 2d-embeddings = "_2d_embeddings:main"
 2d-embeddings-corpora = "_2d_embeddings.embed_corpora:main"
+2d-search-corpora = "_2d_embeddings.search_corpora:main"
 
 [tool.uv.build-backend]
 module-name = "_2d_embeddings"

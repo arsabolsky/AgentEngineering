@@ -59,3 +59,15 @@ one compressed `.npz` file per dataset in `embeddings/`. Each file contains a
 chunk ID, its source record ID, the chunk text, and its vector. Use the source
 record ID to find metadata in the original JSONL files. In VS Code, choose
 **Embed local corpora** from Run and Debug.
+
+## Search the corpora
+
+After at least one dataset has finished embedding, run:
+
+```sh
+uv run 2d-search-corpora
+```
+
+Choose a corpus, type a question, and the tool prints the five closest chunks
+with similarity scores and source references. Type `q` to quit. In VS Code,
+choose **Search local corpora** from Run and Debug.
