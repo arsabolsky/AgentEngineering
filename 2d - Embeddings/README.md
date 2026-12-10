@@ -19,10 +19,10 @@ card lists it under the Apache 2.0 license.
 
 ## Examples
 
-The basic standalone example uses Sentence Transformers directly:
+The basic example uses Sentence Transformers directly:
 
 ```sh
-uv run python embeddinggemma_basic.py
+uv run 2d-embeddings-basic
 ```
 
 In VS Code, open **Run and Debug** and select **Debug basic EmbeddingGemma 2**.
@@ -33,20 +33,20 @@ In VS Code, open **Run and Debug** and select **Debug basic EmbeddingGemma 2**.
 .
 ├── pyproject.toml
 ├── uv.lock
-├── embeddinggemma_basic.py
-├── embeddinggemma_unsloth_test.py
 ├── .vscode/
 │   └── launch.json
 ├── src/
 │   └── _2d_embeddings/
 │       ├── __init__.py
-│       └── __main__.py
+│       ├── __main__.py
+│       ├── embeddinggemma_basic.py
+│       └── embeddinggemma_unsloth_test.py
 └── README.md
 ```
 
 In VS Code, open this folder and choose **Run 2d embeddings** from Run and
-Debug to run the package version. The basic standalone script has its own
-debug configuration too.
+Debug to run the package version. The basic example also has a separate
+debug configuration.
 
 ## Optional Unsloth mode
 
@@ -59,12 +59,15 @@ On a supported GPU environment where Unsloth is installed, run the package with:
 uv run 2d-embeddings --unsloth
 ```
 
-To debug the standalone Unsloth check in VS Code, choose
-**Debug Unsloth EmbeddingGemma 2 test**. Or run it from the terminal:
+To run the Unsloth check with uv, use:
 
 ```sh
-uv run python embeddinggemma_unsloth_test.py
+uv run 2d-embeddings-unsloth-test
 ```
+
+To install Unsloth into this project's virtual environment on a supported GPU
+system, use the platform-specific Unsloth installation instructions. Then run
+the command above or choose **Debug Unsloth EmbeddingGemma 2 test** in VS Code.
 
 The Unsloth guide currently documents EmbeddingGemma 300M rather than
 EmbeddingGemma 2, so this launch is experimental and may not work with the
