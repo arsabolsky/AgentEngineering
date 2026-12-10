@@ -27,19 +27,6 @@
       "env": {
         "PYTHONPATH": "${workspaceFolder}/src"
       }
-    },
-    {
-      "name": "Debug basic EmbeddingGemma 2",
-      "type": "debugpy",
-      "request": "launch",
-      "module": "_2d_embeddings.embeddinggemma_basic",
-      "python": "${workspaceFolder}/.venv/bin/python",
-      "console": "integratedTerminal",
-      "justMyCode": true,
-      "preLaunchTask": "uv sync",
-      "env": {
-        "PYTHONPATH": "${workspaceFolder}/src"
-      }
     }
   ]
 }

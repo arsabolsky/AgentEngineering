@@ -13,7 +13,6 @@ dependencies = [
 
 [project.scripts]
 2d-embeddings = "_2d_embeddings:main"
-2d-embeddings-basic = "_2d_embeddings.embeddinggemma_basic:main"
 
 [tool.uv.build-backend]
 module-name = "_2d_embeddings"

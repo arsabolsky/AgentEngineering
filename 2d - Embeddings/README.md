@@ -17,16 +17,6 @@ PYTHONPATH=src uv run 2d-embeddings
 The first run downloads `google/embeddinggemma-2` from Hugging Face. The model
 card lists it under the Apache 2.0 license.
 
-## Examples
-
-The basic example uses Sentence Transformers directly:
-
-```sh
-PYTHONPATH=src uv run 2d-embeddings-basic
-```
-
-In VS Code, open **Run and Debug** and select **Debug basic EmbeddingGemma 2**.
-
 ## Project layout
 
 ```text
@@ -38,11 +28,9 @@ In VS Code, open **Run and Debug** and select **Debug basic EmbeddingGemma 2**.
 ├── src/
 │   └── _2d_embeddings/
 │       ├── __init__.py
-│       ├── __main__.py
-│       └── embeddinggemma_basic.py
+│       └── __main__.py
 └── README.md
 ```
 
 In VS Code, open this folder and choose **Run 2d embeddings** from Run and
-Debug to run the package version. The basic example also has a separate
-debug configuration.
+Debug to run the EmbeddingGemma example.
