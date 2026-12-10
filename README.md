@@ -38,3 +38,17 @@ with a Python scaffold use `uv`; open the folder in VS Code to use its
 Run-and-Debug configuration.
 
 `.DS_Store` files are ignored repository-wide.
+
+## Local corpora for embeddings
+
+Two separate repository clones provide local source data for later chunking
+and embedding:
+
+- `General Conference Scraper/` has the scraped talk files and a normalized
+  JSONL export at `data/general_conference_talks.jsonl`.
+- `Standard Works Corpus/` has the normalized verse export at
+  `data/standard_works_verses.jsonl`.
+
+Both JSONL exports use the same top-level `id`, `source`, `text`, and `metadata`
+fields. Their source and license details are documented in each folder's
+README; the Standard Works dataset requires CC BY 4.0 attribution.
