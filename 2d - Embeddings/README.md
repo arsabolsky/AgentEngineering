@@ -21,6 +21,10 @@ card lists it under the Apache 2.0 license.
 
 ```text
 .
+├── corpora/
+│   ├── general-conference/talks.jsonl
+│   ├── standard-works/verses.jsonl
+│   └── README.md
 ├── pyproject.toml
 ├── uv.lock
 ├── .vscode/
@@ -34,3 +38,8 @@ card lists it under the Apache 2.0 license.
 
 In VS Code, open this folder and choose **Run 2d embeddings** from Run and
 Debug to run the EmbeddingGemma example.
+
+The normalized corpora for chunking and embedding are in `corpora/`. Both
+JSONL files share the `id`, `source`, `text`, and `metadata` fields. See
+[`corpora/README.md`](corpora/README.md) for record counts, sources, and
+attribution details.
