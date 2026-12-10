@@ -1,0 +1,20 @@
+[project]
+name = "2e-rag"
+version = "0.1.0"
+description = "Agent Engineering 2e - RAG"
+readme = "README.md"
+authors = [
+    { name = "arsabolsky", email = "11062264+arsabolsky@users.noreply.github.com" }
+]
+requires-python = ">=3.13"
+dependencies = []
+
+[project.scripts]
+2e-rag = "_2e_rag:main"
+
+[tool.uv.build-backend]
+module-name = "_2e_rag"
+
+[build-system]
+requires = ["uv_build>=0.13.13,<0.14.0"]
+build-backend = "uv_build"
