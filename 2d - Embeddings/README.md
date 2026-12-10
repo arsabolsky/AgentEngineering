@@ -2,6 +2,9 @@
 
 A Python project using Sentence Transformers and Google's EmbeddingGemma model.
 
+Canvas names the lecture **2d - Embeddings** and has a 2d homework-hours entry;
+there is no separate 2d Homework Instructions assignment listed at present.
+
 ## Setup
 
 Install the project dependencies and run the example:
