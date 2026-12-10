@@ -4,7 +4,7 @@ from sentence_transformers import SentenceTransformer
 
 
 # This model is downloaded the first time the script runs.
-model = SentenceTransformer("google/embeddinggemma-300m")
+model = SentenceTransformer("google/embeddinggemma-2")
 
 query = "How do I take care of a houseplant?"
 documents = [
