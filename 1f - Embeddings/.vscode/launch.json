@@ -2,10 +2,10 @@
   "version": "0.2.0",
   "configurations": [
     {
-      "name": "Run embeddings homework",
+      "name": "Run 1f embeddings",
       "type": "debugpy",
       "request": "launch",
-      "module": "embeddings_homework",
+      "module": "_1f_embeddings",
       "python": "${workspaceFolder}/.venv/bin/python",
       "console": "integratedTerminal",
       "justMyCode": true,

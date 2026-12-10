@@ -1,7 +1,7 @@
 [project]
-name = "embeddings-homework"
+name = "1f-embeddings"
 version = "0.1.0"
-description = "Python project for embeddings homework using EmbeddingGemma"
+description = "Agent Engineering 1f: Embeddings with EmbeddingGemma"
 readme = "README.md"
 authors = [
     { name = "arsabolsky", email = "11062264+arsabolsky@users.noreply.github.com" }
@@ -12,10 +12,10 @@ dependencies = [
 ]
 
 [project.scripts]
-embeddings-homework = "embeddings_homework:main"
+1f-embeddings = "_1f_embeddings:main"
 
 [tool.uv.build-backend]
-module-name = "embeddings_homework"
+module-name = "_1f_embeddings"
 
 [build-system]
 requires = ["uv_build>=0.13.13,<0.14.0"]

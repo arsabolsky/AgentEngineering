@@ -1,4 +1,4 @@
-# Embeddings Homework
+# 1f Embeddings
 
 A Python project using Sentence Transformers and Google's EmbeddingGemma model.
 
@@ -8,7 +8,7 @@ Install the project dependencies and run the example:
 
 ```sh
 uv sync
-uv run embeddings-homework
+uv run 1f-embeddings
 ```
 
 The first run downloads `google/embeddinggemma-300m`. Hugging Face may require
@@ -25,13 +25,13 @@ uv run hf auth login
 ├── pyproject.toml
 ├── uv.lock
 ├── src/
-│   └── embeddings_homework/
+│   └── _1f_embeddings/
 │       ├── __init__.py
 │       └── __main__.py
 └── README.md
 ```
 
-In VS Code, open this folder and choose **Run embeddings homework** from
+In VS Code, open this folder and choose **Run 1f embeddings** from
 Run and Debug.
 
 ## Optional Unsloth mode
@@ -42,7 +42,7 @@ Sentence Transformers mode is the default and works as the local Python path.
 On a supported GPU environment where Unsloth is installed, run:
 
 ```sh
-uv run embeddings-homework --unsloth
+uv run 1f-embeddings --unsloth
 ```
 
 Unsloth's Python core does not currently list Apple Silicon as a supported
