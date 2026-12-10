@@ -1,10 +1,34 @@
 """Small helpers used by the RAG examples."""
 
+import json
+from pathlib import Path
+
 import chromadb
 
 
 MODEL_ID = "google/embeddinggemma-2"
 COLLECTION_NAME = "embeddinggemma_corpora"
+PROJECT_FOLDER = Path(__file__).resolve().parents[2]
+SOURCE_FILES = {
+    "general_conference": PROJECT_FOLDER / "corpora/general-conference/talks.jsonl",
+    "standard_works": PROJECT_FOLDER / "corpora/standard-works/verses.jsonl",
+}
+
+
+def load_source_metadata():
+    """Read the talk and scripture details used to label search results."""
+    source_metadata = {}
+
+    for dataset, file_path in SOURCE_FILES.items():
+        if not file_path.exists():
+            raise FileNotFoundError(f"Can't find the source file: {file_path}")
+
+        with file_path.open(encoding="utf-8") as file:
+            for line in file:
+                record = json.loads(line)
+                source_metadata[(dataset, record["id"])] = record.get("metadata", {})
+
+    return source_metadata
 
 
 def load_embedding_model():
@@ -46,8 +70,8 @@ def search_rag(query, model, collection, result_count=5):
     )
 
 
-def format_results(results):
-    """Make Chroma results easy to read or give to a chat model."""
+def format_results(results, source_metadata):
+    """Show each matching quote with its talk or scripture reference."""
     if not results["ids"] or not results["ids"][0]:
         return "No matching passages found."
 
@@ -62,9 +86,37 @@ def format_results(results):
     ):
         source = metadata.get("source_id", "unknown source")
         dataset = metadata.get("dataset", "unknown dataset")
-        passages.append(
-            f"[{index}] {dataset} | source: {source} | distance: {distance:.3f}\n"
-            f"{document}"
-        )
+        details = source_metadata.get((dataset, source), {})
+
+        if dataset == "general_conference":
+            title = details.get("title", "General Conference talk")
+            speaker = details.get("speaker", "")
+            conference = details.get("conference", "")
+            citation = f'"{title}"'
+            if speaker:
+                citation += f" — {speaker}"
+            if conference:
+                citation += f" ({conference})"
+            url = details.get("url", "")
+        else:
+            citation = details.get("reference", source)
+            work = details.get("work", "")
+            edition = details.get("edition", "")
+            extra = ", ".join(value for value in (work, edition) if value)
+            if extra:
+                citation += f" ({extra})"
+            url = ""
+
+        quote = "\n".join(f"> {line}" for line in document.splitlines())
+        passage = [
+            f"[{index}] {citation}",
+            f"Distance: {distance:.3f}",
+            "Quote:",
+            quote,
+        ]
+        if url:
+            passage.append(f"Source: {url}")
+
+        passages.append("\n".join(passage))
 
     return "\n\n".join(passages)

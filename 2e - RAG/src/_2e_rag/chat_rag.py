@@ -12,6 +12,9 @@ from _2e_rag.rag import (
     search_rag,
 )
 
+# hello world
+def hello_world():
+    print("Hello, world!")
 
 def main():
     load_dotenv()
@@ -32,7 +35,7 @@ def main():
                 "Cite passages with bracketed numbers, like [1]. For each new "
                 "question, only cite the numbered passages in that message. If "
                 "those passages do not answer the question, say so clearly."
-            ),
+            ),W
         }
     ]
 

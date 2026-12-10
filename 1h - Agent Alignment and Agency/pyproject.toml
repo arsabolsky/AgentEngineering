@@ -1,0 +1,24 @@
+[project]
+name = "1h-agent-alignment"
+version = "0.1.0"
+description = "Agent Engineering 1h - an agent that asks for human approval before risky actions"
+readme = "README.md"
+authors = [
+    { name = "arsabolsky", email = "11062264+arsabolsky@users.noreply.github.com" }
+]
+requires-python = ">=3.13"
+dependencies = [
+    "litellm>=1.112.3",
+    "openai>=3.66.0",
+    "python-dotenv>=1.0.0",
+]
+
+[project.scripts]
+approval-agent = "_1h_agent_alignment.approval_agent:main"
+
+[tool.uv.build-backend]
+module-name = "_1h_agent_alignment"
+
+[build-system]
+requires = ["uv_build>=0.13.13,<0.14.0"]
+build-backend = "uv_build"
