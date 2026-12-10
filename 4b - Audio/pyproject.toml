@@ -1,0 +1,20 @@
+[project]
+name = "4b-audio"
+version = "0.1.0"
+description = "Agent Engineering 4b: Audio"
+readme = "README.md"
+authors = [
+    { name = "arsabolsky", email = "11062264+arsabolsky@users.noreply.github.com" }
+]
+requires-python = ">=3.13"
+dependencies = []
+
+[project.scripts]
+4b-audio = "_4b_audio:main"
+
+[tool.uv.build-backend]
+module-name = "_4b_audio"
+
+[build-system]
+requires = ["uv_build>=0.13.13,<0.14.0"]
+build-backend = "uv_build"
