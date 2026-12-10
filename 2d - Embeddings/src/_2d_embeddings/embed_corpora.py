@@ -9,7 +9,8 @@ from sentence_transformers import SentenceTransformer
 
 PROJECT_FOLDER = Path(__file__).resolve().parents[2]
 MODEL_ID = "google/embeddinggemma-2"
-BATCH_SIZE = 32
+# Smaller batches use less shared memory on Apple Silicon.
+BATCH_SIZE = 8
 CHUNK_SIZE_WORDS = 300
 CHUNK_OVERLAP_WORDS = 30
 
