@@ -1,6 +1,7 @@
 """Create EmbeddingGemma vectors for the local JSONL corpora."""
 
 import json
+import os
 import shutil
 from pathlib import Path
 
@@ -11,8 +12,9 @@ from sentence_transformers import SentenceTransformer
 
 PROJECT_FOLDER = Path(__file__).resolve().parents[2]
 MODEL_ID = "google/embeddinggemma-2"
-# Use CPU so embedding does not compete with macOS apps for shared GPU memory.
-BATCH_SIZE = 4
+# Override these with EMBEDDING_DEVICE and EMBEDDING_BATCH_SIZE when needed.
+DEVICE = os.environ.get("EMBEDDING_DEVICE", "cpu")
+BATCH_SIZE = int(os.environ.get("EMBEDDING_BATCH_SIZE", "4"))
 CPU_THREADS = 2
 CHUNKS_PER_CHECKPOINT = 256
 CHUNK_SIZE_WORDS = 300
@@ -49,9 +51,10 @@ def split_into_chunks(text):
 
 
 def load_model():
-    """Load EmbeddingGemma on CPU and leave most CPU cores available."""
+    """Load EmbeddingGemma on the selected device."""
     torch.set_num_threads(CPU_THREADS)
-    return SentenceTransformer(MODEL_ID, device="cpu")
+    print(f"Loading {MODEL_ID} on {DEVICE} with batch size {BATCH_SIZE}...")
+    return SentenceTransformer(MODEL_ID, device=DEVICE)
 
 
 def save_checkpoint(file_path, ids, source_ids, texts, vectors):
