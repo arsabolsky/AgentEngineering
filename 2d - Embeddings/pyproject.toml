@@ -9,13 +9,11 @@ authors = [
 requires-python = ">=3.13"
 dependencies = [
     "sentence-transformers[image]>=6.1.0",
-    "unsloth>=2026.12.5",
 ]
 
 [project.scripts]
 2d-embeddings = "_2d_embeddings:main"
 2d-embeddings-basic = "_2d_embeddings.embeddinggemma_basic:main"
-2d-embeddings-unsloth-test = "_2d_embeddings.embeddinggemma_unsloth_test:main"
 
 [tool.uv.build-backend]
 module-name = "_2d_embeddings"

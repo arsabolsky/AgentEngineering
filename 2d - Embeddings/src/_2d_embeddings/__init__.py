@@ -1,38 +1,17 @@
 """EmbeddingGemma retrieval example for the embeddings homework."""
 
-import argparse
-
 from sentence_transformers import SentenceTransformer
 
 
 MODEL_ID = "google/embeddinggemma-2"
 
 
-def load_model(use_unsloth: bool = False):
-    if use_unsloth:
-        try:
-            from unsloth import FastSentenceTransformer
-        except ImportError as exc:
-            raise SystemExit(
-                "Unsloth is optional. Install it in a supported GPU environment "
-                "before using --unsloth."
-            ) from exc
-
-        return FastSentenceTransformer.from_pretrained(MODEL_ID, for_inference=True)
-
+def load_model():
     return SentenceTransformer(MODEL_ID)
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="EmbeddingGemma retrieval example")
-    parser.add_argument(
-        "--unsloth",
-        action="store_true",
-        help="Use Unsloth FastSentenceTransformer on a supported GPU environment",
-    )
-    args = parser.parse_args()
-
-    model = load_model(use_unsloth=args.unsloth)
+    model = load_model()
 
     query = "How can I keep houseplants healthy?"
     documents = [

@@ -40,19 +40,6 @@
       "env": {
         "PYTHONPATH": "${workspaceFolder}/src"
       }
-    },
-    {
-      "name": "Debug Unsloth EmbeddingGemma 2 test",
-      "type": "debugpy",
-      "request": "launch",
-      "module": "_2d_embeddings.embeddinggemma_unsloth_test",
-      "python": "${workspaceFolder}/.venv/bin/python",
-      "console": "integratedTerminal",
-      "justMyCode": true,
-      "preLaunchTask": "uv sync",
-      "env": {
-        "PYTHONPATH": "${workspaceFolder}/src"
-      }
     }
   ]
 }
