@@ -1,0 +1,20 @@
+[project]
+name = "4a-images"
+version = "0.1.0"
+description = "Agent Engineering 4a: Images"
+readme = "README.md"
+authors = [
+    { name = "arsabolsky", email = "11062264+arsabolsky@users.noreply.github.com" }
+]
+requires-python = ">=3.13"
+dependencies = []
+
+[project.scripts]
+4a-images = "_4a_images:main"
+
+[tool.uv.build-backend]
+module-name = "_4a_images"
+
+[build-system]
+requires = ["uv_build>=0.13.13,<0.14.0"]
+build-backend = "uv_build"
