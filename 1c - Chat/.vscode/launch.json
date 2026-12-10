@@ -6,7 +6,9 @@
       "type": "debugpy",
       "request": "launch",
       "module": "_1c_chat.template",
-      "args": ["prompts/template_persona.md"],
+      "args": [
+        "prompts/gamer_persona.md"
+      ],
       "python": "${workspaceFolder}/.venv/bin/python",
       "console": "integratedTerminal",
       "justMyCode": true,
