@@ -9,6 +9,7 @@ authors = [
 requires-python = ">=3.13"
 dependencies = [
     "sentence-transformers[image]>=6.1.0",
+    "unsloth>=2026.12.5",
 ]
 
 [project.scripts]

@@ -41,14 +41,9 @@ Run-and-Debug configuration.
 
 ## Local corpora for embeddings
 
-Two separate repository clones provide local source data for later chunking
-and embedding:
-
-- `General Conference Scraper/` has the scraped talk files and a normalized
-  JSONL export at `data/general_conference_talks.jsonl`.
-- `Standard Works Corpus/` has the normalized verse export at
-  `data/standard_works_verses.jsonl`.
-
-Both JSONL exports use the same top-level `id`, `source`, `text`, and `metadata`
-fields. Their source and license details are documented in each folder's
-README; the Standard Works dataset requires CC BY 4.0 attribution.
+The normalized datasets for chunking and embedding are collected in
+[`corpora/`](corpora/): General Conference talks and Standard Works verses.
+Both JSONL files use the same top-level `id`, `source`, `text`, and `metadata`
+fields. That folder documents the counts, source terms, and attribution details.
+The original scraper and source-corpus clones are also kept in the root for
+their preparation scripts and source files.
