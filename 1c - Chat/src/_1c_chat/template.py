@@ -24,7 +24,7 @@ def chat(model: str, reasoning: str, prompt: str) -> None:
     try:
         while True:
             # Compress the conversation once it exceeds 10 messages.
-            if len(history) > 5:
+            if len(history) > 20:
                 summary_prompt = f"Summarize this conversation between a user and an assistant. Keep the summary concise and preserve important context.\n\n {history}"
                 summary_requested = {
                     "model": model,
