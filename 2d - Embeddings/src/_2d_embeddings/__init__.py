@@ -20,6 +20,7 @@ def load_model(use_unsloth: bool = False):
 
         return FastSentenceTransformer.from_pretrained(MODEL_ID, for_inference=True)
 
+    return SentenceTransformer(MODEL_ID)
 
 
 def main() -> None:
