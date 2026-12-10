@@ -11,7 +11,7 @@ Install the project dependencies and run the example:
 
 ```sh
 uv sync
-uv run 2d-embeddings
+PYTHONPATH=src uv run 2d-embeddings
 ```
 
 The first run downloads `google/embeddinggemma-2` from Hugging Face. The model
@@ -22,7 +22,7 @@ card lists it under the Apache 2.0 license.
 The basic example uses Sentence Transformers directly:
 
 ```sh
-uv run 2d-embeddings-basic
+PYTHONPATH=src uv run 2d-embeddings-basic
 ```
 
 In VS Code, open **Run and Debug** and select **Debug basic EmbeddingGemma 2**.
@@ -62,7 +62,7 @@ uv run 2d-embeddings --unsloth
 To run the Unsloth check with uv, use:
 
 ```sh
-uv run 2d-embeddings-unsloth-test
+PYTHONPATH=src uv run 2d-embeddings-unsloth-test
 ```
 
 To install Unsloth into this project's virtual environment on a supported GPU
