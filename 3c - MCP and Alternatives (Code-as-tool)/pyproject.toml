@@ -1,0 +1,17 @@
+[project]
+name = "3c-mcp-and-alternatives-code-as-tool"
+version = "0.1.0"
+description = "Agent Engineering 3c - MCP and Alternatives (Code-as-tool)"
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = []
+
+[project.scripts]
+3c-mcp-and-alternatives-code-as-tool = "_3c_mcp_and_alternatives_code_as_tool:main"
+
+[tool.uv.build-backend]
+module-name = "_3c_mcp_and_alternatives_code_as_tool"
+
+[build-system]
+requires = ["uv_build>=0.13.13,<0.14.0"]
+build-backend = "uv_build"

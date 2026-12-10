@@ -1,0 +1,18 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Run 3c - MCP and Alternatives (Code-as-tool)",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "_3c_mcp_and_alternatives_code_as_tool",
+      "python": "${workspaceFolder}/.venv/bin/python",
+      "console": "integratedTerminal",
+      "justMyCode": true,
+      "preLaunchTask": "uv sync",
+      "env": {
+        "PYTHONPATH": "${workspaceFolder}/src"
+      }
+    }
+  ]
+}
