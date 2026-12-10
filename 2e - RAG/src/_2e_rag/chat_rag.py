@@ -9,6 +9,7 @@ from _2e_rag.rag import (
     format_results,
     get_collection,
     load_embedding_model,
+    load_source_metadata,
     search_rag,
 )
 
@@ -18,7 +19,7 @@ def hello_world():
 
 def main():
     load_dotenv()
-    model_name = os.getenv("OPENAI_MODEL", "gpt-5.6-luna")
+    model_name = os.getenv("OPENAI_MODEL", "gpt-6-luna")
     if not os.getenv("OPENAI_API_KEY"):
         raise SystemExit(
             "Set OPENAI_API_KEY in your shell or in a .env file in 2e - RAG."
@@ -27,6 +28,7 @@ def main():
     client = OpenAI()
     collection = get_collection()
     model = load_embedding_model()
+    source_metadata = load_source_metadata()
     history = [
         {
             "role": "system",
@@ -35,7 +37,7 @@ def main():
                 "Cite passages with bracketed numbers, like [1]. For each new "
                 "question, only cite the numbered passages in that message. If "
                 "those passages do not answer the question, say so clearly."
-            ),W
+            ),
         }
     ]
 
@@ -52,7 +54,7 @@ def main():
             continue
 
         results = search_rag(question, model, collection)
-        passages = format_results(results)
+        passages = format_results(results, source_metadata)
         history.append(
             {
                 "role": "user",

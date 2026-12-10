@@ -41,6 +41,9 @@ uv run 2e-rag-chat
 ```
 
 Set `OPENAI_API_KEY` in your shell or add it to a local `.env` file in this
-folder. The chat uses `gpt-5.6-luna` by default; set `OPENAI_MODEL` to try a
+folder. The chat uses `gpt-6-luna` by default; set `OPENAI_MODEL` to try a
 different model. Both scripts use `google/embeddinggemma-2` to turn your
 question into a search vector, so the first run may download that model.
+Results show the retrieved quote with a readable citation: talk title, speaker,
+conference, and link, or a scripture reference and edition. Chat answers use
+the same numbered sources for citations.

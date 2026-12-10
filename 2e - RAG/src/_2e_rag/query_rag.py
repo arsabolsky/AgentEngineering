@@ -4,6 +4,7 @@ from _2e_rag.rag import (
     format_results,
     get_collection,
     load_embedding_model,
+    load_source_metadata,
     search_rag,
 )
 
@@ -11,6 +12,7 @@ from _2e_rag.rag import (
 def main():
     collection = get_collection()
     model = load_embedding_model()
+    source_metadata = load_source_metadata()
 
     print("Search the talks and scriptures. Type 'quit' to stop.")
     while True:
@@ -26,7 +28,7 @@ def main():
 
         results = search_rag(question, model, collection)
         print("\nClosest passages:")
-        print(format_results(results))
+        print(format_results(results, source_metadata))
 
 
 if __name__ == "__main__":

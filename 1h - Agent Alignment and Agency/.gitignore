@@ -3,3 +3,5 @@
 __pycache__/
 workspace/
 approvals.jsonl
+.DS_Store
+.DS_store
