@@ -83,41 +83,109 @@ def search(query, model, datasets):
         print(dataset["texts"][index])
 
 
-def main():
-    print("Choose what to search:")
-    print("1. General Conference")
-    print("2. Standard Works")
-    print("3. Both")
-    choice = input("Enter 1, 2, or 3: ").strip()
+def compare_texts(model):
+    """Compare two phrases, sentences, or code snippets."""
+    while True:
+        first_text = input("\nFirst text (or q to quit): ").strip()
+        if first_text.lower() == "q":
+            break
 
-    choices = {
-        "1": ["general_conference"],
-        "2": ["standard_works"],
-        "3": ["general_conference", "standard_works"],
-    }
-    if choice not in choices:
+        second_text = input("Second text: ").strip()
+        if not second_text:
+            continue
+
+        vectors = model.encode(
+            [first_text, second_text],
+            convert_to_numpy=True,
+            normalize_embeddings=True,
+        )
+        score = float(vectors[0] @ vectors[1])
+        print(f"Similarity: {score:.3f}")
+
+
+def split_text(text, words_per_chunk):
+    """Split text into groups of words for a chunk-size experiment."""
+    words = text.split()
+    return [
+        " ".join(words[start : start + words_per_chunk])
+        for start in range(0, len(words), words_per_chunk)
+    ]
+
+
+def compare_chunk_sizes(model):
+    """Compare a query against the same passage using different chunk sizes."""
+    query = input("What are you looking for? ").strip()
+    passage = input("Paste a passage on one line: ").strip()
+    if not query or not passage:
+        print("Enter both a query and a passage.")
+        return
+
+    query_vector = model.encode_query(query, convert_to_numpy=True)[0]
+    word_count = len(passage.split())
+    chunk_sizes = [size for size in (50, 300) if size < word_count]
+    chunk_sizes.append(word_count)
+
+    for chunk_size in chunk_sizes:
+        chunks = split_text(passage, chunk_size)
+        vectors = model.encode_document(chunks, convert_to_numpy=True)
+        scores = vectors @ query_vector
+        best_score = float(np.max(scores))
+
+        if chunk_size >= word_count:
+            label = "whole passage"
+        else:
+            label = f"{chunk_size} words"
+        print(f"{label}: {len(chunks)} chunk(s), best score {best_score:.3f}")
+
+
+def main():
+    print("1. Search the embedded corpora")
+    print("2. Compare two texts")
+    print("3. Compare chunk sizes")
+    mode = input("Choose 1, 2, or 3: ").strip()
+
+    if mode not in {"1", "2", "3"}:
         print("Please choose 1, 2, or 3 next time.")
         return
 
-    dataset_keys = choices[choice]
-    missing_files = [
-        DATASETS[key]["vectors"]
-        for key in dataset_keys
-        if not DATASETS[key]["vectors"].exists()
-    ]
-    if missing_files:
-        print("Embedding files are not ready yet. Run the Embed local corpora job first.")
-        return
+    datasets = []
+    if mode == "1":
+        print("Choose what to search: 1. General Conference  2. Standard Works  3. Both")
+        choice = input("Enter 1, 2, or 3: ").strip()
+        choices = {
+            "1": ["general_conference"],
+            "2": ["standard_works"],
+            "3": ["general_conference", "standard_works"],
+        }
+        if choice not in choices:
+            print("Please choose 1, 2, or 3 next time.")
+            return
 
-    datasets = [load_dataset(key) for key in dataset_keys]
+        dataset_keys = choices[choice]
+        missing_files = [
+            DATASETS[key]["vectors"]
+            for key in dataset_keys
+            if not DATASETS[key]["vectors"].exists()
+        ]
+        if missing_files:
+            print("Embedding files are not ready yet. Finish the Embed local corpora job first.")
+            return
+
+        datasets = [load_dataset(key) for key in dataset_keys]
+
     model = SentenceTransformer(MODEL_ID)
 
-    while True:
-        query = input("\nSearch (or type q to quit): ").strip()
-        if query.lower() == "q":
-            break
-        if query:
-            search(query, model, datasets)
+    if mode == "2":
+        compare_texts(model)
+    elif mode == "3":
+        compare_chunk_sizes(model)
+    else:
+        while True:
+            query = input("\nSearch (or type q to quit): ").strip()
+            if query.lower() == "q":
+                break
+            if query:
+                search(query, model, datasets)
 
 
 if __name__ == "__main__":
