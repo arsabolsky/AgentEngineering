@@ -5,7 +5,7 @@ import argparse
 from sentence_transformers import SentenceTransformer
 
 
-MODEL_ID = "google/embeddinggemma-300m"
+MODEL_ID = "google/embeddinggemma-2"
 
 
 def load_model(use_unsloth: bool = False):

@@ -3,8 +3,10 @@
 from sentence_transformers import SentenceTransformer
 
 
+MODEL_ID = "google/embeddinggemma-2"
+
 # This model is downloaded the first time the script runs.
-model = SentenceTransformer("google/embeddinggemma-2")
+model = SentenceTransformer(MODEL_ID)
 
 query = "How do I take care of a houseplant?"
 documents = [

@@ -4,8 +4,10 @@
 from unsloth import FastSentenceTransformer
 
 
+MODEL_ID = "google/embeddinggemma-2"
+
 model = FastSentenceTransformer.from_pretrained(
-    "google/embeddinggemma-300m",
+    MODEL_ID,
     for_inference=True,
 )
 
