@@ -8,6 +8,8 @@ from sentence_transformers import SentenceTransformer
 
 
 PROJECT_FOLDER = Path(__file__).resolve().parents[2]
+RAG_FOLDER = PROJECT_FOLDER.parent / "2e - RAG"
+RAG_EMBEDDINGS_FOLDER = RAG_FOLDER / "embeddings"
 MODEL_ID = "google/embeddinggemma-2"
 RESULT_COUNT = 5
 DEMO_FILE = PROJECT_FOLDER / "corpora/demo_examples.jsonl"
@@ -15,13 +17,13 @@ DEMO_FILE = PROJECT_FOLDER / "corpora/demo_examples.jsonl"
 DATASETS = {
     "general_conference": {
         "name": "General Conference",
-        "vectors": PROJECT_FOLDER / "embeddings/general_conference_embeddings.npz",
-        "records": PROJECT_FOLDER / "corpora/general-conference/talks.jsonl",
+        "vectors": RAG_EMBEDDINGS_FOLDER / "general_conference_embeddings.npz",
+        "records": RAG_FOLDER / "corpora/general-conference/talks.jsonl",
     },
     "standard_works": {
         "name": "Standard Works",
-        "vectors": PROJECT_FOLDER / "embeddings/standard_works_embeddings.npz",
-        "records": PROJECT_FOLDER / "corpora/standard-works/verses.jsonl",
+        "vectors": RAG_EMBEDDINGS_FOLDER / "standard_works_embeddings.npz",
+        "records": RAG_FOLDER / "corpora/standard-works/verses.jsonl",
     },
 }
 
@@ -76,7 +78,9 @@ def load_demo_dataset(model):
 
 def search(query, model, datasets):
     """Print the five chunks with the highest cosine similarity."""
-    query_vector = model.encode_query(query, convert_to_numpy=True)[0]
+    query_vector = np.asarray(
+        model.encode_query(query, convert_to_numpy=True)
+    ).reshape(-1)
     query_size = np.linalg.norm(query_vector)
     matches = []
 
@@ -143,7 +147,9 @@ def compare_chunk_sizes(model):
         print("Enter both a query and a passage.")
         return
 
-    query_vector = model.encode_query(query, convert_to_numpy=True)[0]
+    query_vector = np.asarray(
+        model.encode_query(query, convert_to_numpy=True)
+    ).reshape(-1)
     word_count = len(passage.split())
     chunk_sizes = [size for size in (50, 300) if size < word_count]
     chunk_sizes.append(word_count)
@@ -201,17 +207,17 @@ def main():
 
     if mode == "1":
         datasets = [load_demo_dataset(model)]
-    elif mode == "3":
-        compare_texts(model)
-    elif mode == "4":
-        compare_chunk_sizes(model)
-    else:
+    if mode in {"1", "2"}:
         while True:
             query = input("\nSearch (or type q to quit): ").strip()
             if query.lower() == "q":
                 break
             if query:
                 search(query, model, datasets)
+    elif mode == "3":
+        compare_texts(model)
+    elif mode == "4":
+        compare_chunk_sizes(model)
 
 
 if __name__ == "__main__":

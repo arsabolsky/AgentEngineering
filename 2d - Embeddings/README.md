@@ -22,10 +22,8 @@ card lists it under the Apache 2.0 license.
 ```text
 .
 ├── corpora/
-│   ├── general-conference/talks.jsonl
-│   ├── standard-works/verses.jsonl
+│   ├── demo_examples.jsonl
 │   └── README.md
-├── embeddings/                 # Generated vectors; ignored by Git
 ├── pyproject.toml
 ├── uv.lock
 ├── .vscode/
@@ -34,40 +32,51 @@ card lists it under the Apache 2.0 license.
 │   └── _2d_embeddings/
 │       ├── __init__.py
 │       ├── __main__.py
-│       └── embed_corpora.py
+│       ├── embed_corpora.py
+│       └── search_corpora.py
 └── README.md
 ```
 
 In VS Code, open this folder and choose **Run 2d embeddings** from Run and
 Debug to run the EmbeddingGemma example.
 
-The normalized corpora for chunking and embedding are in `corpora/`. Both
-JSONL files share the `id`, `source`, `text`, and `metadata` fields. See
-[`corpora/README.md`](corpora/README.md) for record counts, sources, and
-attribution details.
+The small 13-record demo dataset is in `corpora/demo_examples.jsonl`. The full
+General Conference and Standard Works datasets, along with their generated
+vectors, are in `../2e - RAG/` so this project can stay focused on small
+experiments.
 
 ## Embed the corpora
 
-Run the script to embed both JSONL files:
+The full corpora have already been embedded. If you need to regenerate them,
+run:
 
 ```sh
 uv run 2d-embeddings-corpora
 ```
 
-It splits long text into chunks of 300 words with a 30-word overlap. It saves
-one compressed `.npz` file per dataset in `embeddings/`. Each file contains a
-chunk ID, its source record ID, the chunk text, and its vector. Use the source
-record ID to find metadata in the original JSONL files. In VS Code, choose
-**Embed local corpora** from Run and Debug.
+It reads the source JSONL files from `../2e - RAG/corpora/` and saves the
+compressed `.npz` files in `../2e - RAG/embeddings/`. It splits long text into
+300-word chunks with a 30-word overlap. Checkpoints let the job resume if it is
+interrupted. In VS Code, choose **Embed local corpora** from Run and Debug.
 
-## Search the corpora
+## Experiment and search
 
-After at least one dataset has finished embedding, run:
+Run the experiment tool:
 
 ```sh
 uv run 2d-search-corpora
 ```
 
-Choose a corpus, type a question, and the tool prints the five closest chunks
-with similarity scores and source references. Type `q` to quit. In VS Code,
-choose **Search local corpora** from Run and Debug.
+Choose from four activities:
+
+1. Search the 13-record demo dataset.
+2. Search the full General Conference talks, Standard Works, or both; the data
+   and vectors are stored in 2e.
+3. Compare two texts, such as a phrase and paraphrase or related and unrelated
+   sentences.
+4. Compare a query against one passage split into 50-word, 300-word, and
+   whole-passage chunks.
+
+Use **Search local corpora** in VS Code Run and Debug to start the tool. Wait
+for the embedding job to finish before using it, so the two model runs do not
+compete for Mac memory.

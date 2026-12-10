@@ -11,6 +11,7 @@ from sentence_transformers import SentenceTransformer
 
 
 PROJECT_FOLDER = Path(__file__).resolve().parents[2]
+RAG_FOLDER = PROJECT_FOLDER.parent / "2e - RAG"
 MODEL_ID = "google/embeddinggemma-2"
 # Override these with EMBEDDING_DEVICE and EMBEDDING_BATCH_SIZE when needed.
 DEVICE = os.environ.get("EMBEDDING_DEVICE", "cpu")
@@ -21,8 +22,8 @@ CHUNK_SIZE_WORDS = 300
 CHUNK_OVERLAP_WORDS = 30
 
 DATASETS = {
-    "general_conference": PROJECT_FOLDER / "corpora/general-conference/talks.jsonl",
-    "standard_works": PROJECT_FOLDER / "corpora/standard-works/verses.jsonl",
+    "general_conference": RAG_FOLDER / "corpora/general-conference/talks.jsonl",
+    "standard_works": RAG_FOLDER / "corpora/standard-works/verses.jsonl",
 }
 
 
@@ -142,7 +143,7 @@ def embed_dataset(dataset_name, chunk_ids, source_ids, chunk_texts, model, outpu
 
 def main():
     model = load_model()
-    output_folder = PROJECT_FOLDER / "embeddings"
+    output_folder = RAG_FOLDER / "embeddings"
     output_folder.mkdir(exist_ok=True)
 
     for dataset_name, file_path in DATASETS.items():
