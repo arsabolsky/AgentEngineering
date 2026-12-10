@@ -13,6 +13,45 @@
       "env": {
         "PYTHONPATH": "${workspaceFolder}/src"
       }
+    },
+    {
+      "name": "Import embeddings to Chroma",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "_2e_rag.import_to_chroma",
+      "python": "${workspaceFolder}/.venv/bin/python",
+      "console": "integratedTerminal",
+      "justMyCode": true,
+      "preLaunchTask": "uv sync",
+      "env": {
+        "PYTHONPATH": "${workspaceFolder}/src"
+      }
+    },
+    {
+      "name": "Search the RAG",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "_2e_rag.query_rag",
+      "python": "${workspaceFolder}/.venv/bin/python",
+      "console": "integratedTerminal",
+      "justMyCode": true,
+      "preLaunchTask": "uv sync",
+      "env": {
+        "PYTHONPATH": "${workspaceFolder}/src"
+      }
+    },
+    {
+      "name": "Chat with the RAG",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "_2e_rag.chat_rag",
+      "python": "${workspaceFolder}/.venv/bin/python",
+      "console": "integratedTerminal",
+      "justMyCode": true,
+      "preLaunchTask": "uv sync",
+      "env": {
+        "PYTHONPATH": "${workspaceFolder}/src"
+      }
     }
   ]
 }

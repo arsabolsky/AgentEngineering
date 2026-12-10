@@ -7,10 +7,19 @@ authors = [
     { name = "arsabolsky", email = "11062264+arsabolsky@users.noreply.github.com" }
 ]
 requires-python = ">=3.13"
-dependencies = []
+dependencies = [
+    "chromadb-client==1.5.9",
+    "numpy>=2.5.5",
+    "openai>=3.59.0",
+    "python-dotenv>=1.2.4",
+    "sentence-transformers[image]>=6.1.0",
+]
 
 [project.scripts]
 2e-rag = "_2e_rag:main"
+2e-rag-import-chroma = "_2e_rag.import_to_chroma:main"
+2e-rag-query = "_2e_rag.query_rag:main"
+2e-rag-chat = "_2e_rag.chat_rag:main"
 
 [tool.uv.build-backend]
 module-name = "_2e_rag"
