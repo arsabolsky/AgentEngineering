@@ -1,7 +1,7 @@
 [project]
-name = "1f-embeddings"
+name = "2d-embeddings"
 version = "0.1.0"
-description = "Agent Engineering 1f: Embeddings with EmbeddingGemma"
+description = "Agent Engineering 2d: Embeddings with EmbeddingGemma"
 readme = "README.md"
 authors = [
     { name = "arsabolsky", email = "11062264+arsabolsky@users.noreply.github.com" }
@@ -12,10 +12,10 @@ dependencies = [
 ]
 
 [project.scripts]
-1f-embeddings = "_1f_embeddings:main"
+2d-embeddings = "_2d_embeddings:main"
 
 [tool.uv.build-backend]
-module-name = "_1f_embeddings"
+module-name = "_2d_embeddings"
 
 [build-system]
 requires = ["uv_build>=0.13.13,<0.14.0"]
