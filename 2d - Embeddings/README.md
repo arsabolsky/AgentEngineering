@@ -70,9 +70,9 @@ system, use the platform-specific Unsloth installation instructions. Then run
 the command above or choose **Debug Unsloth EmbeddingGemma 2 test** in VS Code.
 
 The Unsloth guide currently documents EmbeddingGemma 300M rather than
-EmbeddingGemma 2, so this launch is experimental and may not work with the
-current Unsloth version. It also requires Unsloth installed in this environment.
-
-Unsloth's Python core does not currently list Apple Silicon as a supported
-training platform. See the [Unsloth embedding guide](https://unsloth.ai/docs/basics/embedding-finetuning)
+EmbeddingGemma 2, so this launch is experimental. The Unsloth CLI/Studio and
+this Python example use separate environments: this example needs the Python
+`unsloth` package in the project's uv environment. The current Apple Silicon
+MLX backend does not support `FastSentenceTransformer`; use the basic example
+on a Mac. See the [Unsloth embedding guide](https://unsloth.ai/docs/basics/embedding-finetuning)
 and [requirements](https://unsloth.ai/docs/get-started/fine-tuning-for-beginners/unsloth-requirements).

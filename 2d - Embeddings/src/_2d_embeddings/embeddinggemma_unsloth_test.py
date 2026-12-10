@@ -12,10 +12,16 @@ def main():
             "Unsloth is optional. Install it in a supported GPU environment first."
         ) from error
 
-    model = FastSentenceTransformer.from_pretrained(
-        MODEL_ID,
-        for_inference=True,
-    )
+    try:
+        model = FastSentenceTransformer.from_pretrained(
+            MODEL_ID,
+            for_inference=True,
+        )
+    except NotImplementedError as error:
+        raise SystemExit(
+            "FastSentenceTransformer is not available on this Unsloth backend. "
+            "On Apple Silicon, use the basic Sentence Transformers example."
+        ) from error
 
     query = "How do I take care of a houseplant?"
     documents = [
