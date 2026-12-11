@@ -32,7 +32,7 @@ public final class USBTransport: Transport {
 
     public func sendFeatureReport(_ bytes: [UInt8]) throws {
         guard bytes.count == RazerConstants.reportLength else {
-            throw RazerError.ioFailure(Int32(bitPattern: 0xE00002C2)) // kIOReturnBadArgument
+            throw RazerError.ioFailure(RazerError.kIOReturnBadArgument)
         }
         let dev = try open()
         var buffer = bytes
@@ -41,6 +41,14 @@ public final class USBTransport: Transport {
         let kr = crz_control(dev, 0x21, 0x09, 0x0300, reportIndex,
                              &buffer, UInt16(buffer.count), &transferred)
         guard kr == KERN_SUCCESS else { throw RazerError.from(ioReturn: kr) }
+        try Self.checkSent(transferred: transferred)
+    }
+
+    /// A SET_REPORT that moved fewer than 90 bytes did not deliver the whole frame.
+    static func checkSent(transferred: UInt32) throws {
+        guard transferred == UInt32(RazerConstants.reportLength) else {
+            throw RazerError.ioFailure(RazerError.kIOReturnUnderrun)
+        }
     }
 
     public func receiveFeatureReport() throws -> [UInt8] {
