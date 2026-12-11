@@ -12,11 +12,19 @@ swift build -c release
 .build/release/razerctl brightness 40
 .build/release/razerctl list                     # attached Razer devices
 .build/release/razerctl pink --dry-run           # print the 90-byte USB frames, touch nothing
+.build/release/razerctl pink --verbose           # also log frames, replies and errors to stderr
 ```
 
 `--transport usb|hid|auto` picks how to reach the keyboard. The default, `auto`, tries a
 device-level USB control transfer (IOUSBLib, the method razer-macos uses) first, then the
-IOHIDManager feature report.
+IOHIDManager feature report. In `auto` mode a transport is only kept after a full
+send/receive round trip succeeds, so if USB sends but gets no valid reply, HID is tried next.
+
+`-v` / `--verbose` writes diagnostics to stderr: every frame sent and reply received as hex
+(`[usb] send: 00 3F ...`), every transport error (`[hid] error: ...`) and each fallback
+decision (`auto: usb failed (...), trying hid`). It works with `--dry-run` too.
+Flags a command does not use (for example `--brightness` with `brightness`, or `--transport`,
+`--dry-run` or `--verbose` with `list`) are rejected as usage errors.
 
 Exit codes:
 
@@ -32,6 +40,10 @@ Exit codes:
 - **"macOS denied access"**: grant Input Monitoring to your terminal app in
   System Settings > Privacy & Security, then retry.
 - **"exclusive access"**: quit Razer Synapse or any other Razer tool, then retry.
+- **Exit code 3 (USB or protocol error)**: rerun with `--verbose`, then try `--transport hid`
+  and `--transport usb` separately, and keep all of the output (stderr included) to report.
+- **"none exposes a 90-byte feature report"**: the keyboard was found over HID but with no usable
+  interface; try `--transport usb`.
 - **Nothing changes, but the command succeeds**: try `--transport hid` and `--transport usb`
   separately, and report which one prints success.
 
