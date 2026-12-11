@@ -59,6 +59,9 @@ public final class HIDTransport: Transport {
     }
 
     public func sendFeatureReport(_ bytes: [UInt8]) throws {
+        guard bytes.count == RazerConstants.reportLength else {
+            throw RazerError.ioFailure(Int32(bitPattern: 0xE00002C2)) // kIOReturnBadArgument
+        }
         let dev = try open()
         // Report ID 0: pass the 90 payload bytes with no leading ID byte.
         let kr = bytes.withUnsafeBufferPointer { buf in

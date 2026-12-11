@@ -4,6 +4,7 @@
 #include <IOKit/IOKitLib.h>
 #include <IOKit/IOCFPlugIn.h>
 #include <IOKit/usb/IOUSBLib.h>
+#include <IOKit/usb/IOUSBHostFamilyDefinitions.h>
 #include <stdlib.h>
 
 struct crz_device {
@@ -18,7 +19,8 @@ static void set_int(CFMutableDictionaryRef dict, CFStringRef key, int value) {
 }
 
 static CFMutableDictionaryRef usb_matching(uint16_t vid, int pid /* -1 = any */) {
-    CFMutableDictionaryRef dict = IOServiceMatching(kIOUSBDeviceClassName);
+    /* macOS 13+ publishes USB devices as IOUSBHostDevice; legacy IOUSBDevice matches nothing. */
+    CFMutableDictionaryRef dict = IOServiceMatching(kIOUSBHostDeviceClassName);
     if (!dict) return NULL;
     set_int(dict, CFSTR(kUSBVendorID), vid);
     if (pid >= 0) set_int(dict, CFSTR(kUSBProductID), pid);

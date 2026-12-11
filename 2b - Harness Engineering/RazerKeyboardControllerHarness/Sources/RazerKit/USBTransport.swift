@@ -31,6 +31,9 @@ public final class USBTransport: Transport {
     }
 
     public func sendFeatureReport(_ bytes: [UInt8]) throws {
+        guard bytes.count == RazerConstants.reportLength else {
+            throw RazerError.ioFailure(Int32(bitPattern: 0xE00002C2)) // kIOReturnBadArgument
+        }
         let dev = try open()
         var buffer = bytes
         var transferred: UInt32 = 0

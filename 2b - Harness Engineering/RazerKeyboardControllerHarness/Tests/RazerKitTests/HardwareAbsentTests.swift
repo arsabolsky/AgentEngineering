@@ -39,6 +39,12 @@ struct HardwareAbsentTests {
         #expect(d.isSupported)
         #expect(!DeviceInfo(vendorID: 0x1532, productID: 0x025E).isSupported)
     }
+    @Test func badFrameLengthIsRejectedBeforeOpen() {
+        let badArgument = RazerError.ioFailure(Int32(bitPattern: 0xE00002C2))
+        #expect(throws: badArgument) { try USBTransport().sendFeatureReport([]) }
+        #expect(throws: badArgument) { try HIDTransport().sendFeatureReport([]) }
+        #expect(throws: badArgument) { try USBTransport().sendFeatureReport([UInt8](repeating: 0, count: 91)) }
+    }
     @Test func transportNames() {
         #expect(USBTransport().name == "usb")
         #expect(HIDTransport().name == "hid")
