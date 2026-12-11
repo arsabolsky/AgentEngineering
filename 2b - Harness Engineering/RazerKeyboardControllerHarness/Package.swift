@@ -9,7 +9,15 @@ let package = Package(
     ],
     targets: [
         .target(name: "RazerProtocol"),
-        .target(name: "RazerKit", dependencies: ["RazerProtocol"]),
+        .target(
+            name: "CRazerUSB",
+            linkerSettings: [.linkedFramework("IOKit"), .linkedFramework("CoreFoundation")]
+        ),
+        .target(
+            name: "RazerKit",
+            dependencies: ["RazerProtocol", "CRazerUSB"],
+            linkerSettings: [.linkedFramework("IOKit")]
+        ),
         .testTarget(name: "RazerProtocolTests", dependencies: ["RazerProtocol"]),
         .testTarget(name: "RazerKitTests", dependencies: ["RazerKit", "RazerProtocol"]),
     ]
