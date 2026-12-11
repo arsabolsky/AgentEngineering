@@ -15,11 +15,14 @@ public struct CLIOptions: Equatable, Sendable {
     public var command: CLICommand
     public var dryRun: Bool
     public var transport: TransportChoice
+    public var verbose: Bool
 
-    public init(command: CLICommand, dryRun: Bool = false, transport: TransportChoice = .auto) {
+    public init(command: CLICommand, dryRun: Bool = false, transport: TransportChoice = .auto,
+                verbose: Bool = false) {
         self.command = command
         self.dryRun = dryRun
         self.transport = transport
+        self.verbose = verbose
     }
 }
 
@@ -44,11 +47,14 @@ Options:
   --brightness <0-100>      Brightness for pink/color
   --transport auto|usb|hid  How to reach the keyboard (default auto: usb, then hid)
   --dry-run                 Print the USB frames instead of sending them
+  -v, --verbose             Log every frame, reply, error and fallback decision to stderr
   -h, --help                Show this help
 """
 
 public func parseArguments(_ args: [String]) throws -> CLIOptions {
     var dryRun = false
+    var verbose = false
+    var transportGiven = false
     var transport = TransportChoice.auto
     var brightnessPercent: Int?
     var positionals: [String] = []
@@ -61,6 +67,8 @@ public func parseArguments(_ args: [String]) throws -> CLIOptions {
             return CLIOptions(command: .help)
         case "--dry-run":
             dryRun = true
+        case "-v", "--verbose":
+            verbose = true
         case "--brightness", "--transport":
             guard i + 1 < args.count else { throw CLIParseError("\(arg) needs a value") }
             i += 1
@@ -75,12 +83,26 @@ public func parseArguments(_ args: [String]) throws -> CLIOptions {
                     throw CLIParseError("transport must be auto, usb or hid, got '\(value)'")
                 }
                 transport = t
+                transportGiven = true
             }
         default:
             if arg.hasPrefix("--") { throw CLIParseError("unknown option '\(arg)'") }
             positionals.append(arg)
         }
         i += 1
+    }
+
+    func reject(_ flag: String, for command: String) -> CLIParseError {
+        CLIParseError("\(flag) has no effect on '\(command)'")
+    }
+    let commandName = positionals.first ?? "help"
+    if brightnessPercent != nil, commandName == "brightness" || commandName == "list" {
+        throw reject("--brightness", for: commandName)
+    }
+    if commandName == "list" {
+        if transportGiven { throw reject("--transport", for: commandName) }
+        if dryRun { throw reject("--dry-run", for: commandName) }
+        if verbose { throw reject("--verbose", for: commandName) }
     }
 
     let flagBrightness = brightnessPercent.flatMap(Brightness.byte(fromPercent:))
@@ -108,5 +130,5 @@ public func parseArguments(_ args: [String]) throws -> CLIOptions {
     case let other?:
         throw CLIParseError("unknown command '\(other)'")
     }
-    return CLIOptions(command: command, dryRun: dryRun, transport: transport)
+    return CLIOptions(command: command, dryRun: dryRun, transport: transport, verbose: verbose)
 }

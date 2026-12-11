@@ -3,13 +3,14 @@ import RazerKit
 import RazerProtocol
 
 public struct CLIRunner {
-    public var makeTransport: (TransportChoice) -> Transport
+    /// Builds the transport for a choice; the closure, when non-nil, receives verbose log lines.
+    public var makeTransport: (TransportChoice, ((String) -> Void)?) -> Transport
     public var listDevices: () -> [DeviceInfo]
     public var sleep: (UInt32) -> Void
     public var out: (String) -> Void
     public var err: (String) -> Void
 
-    public init(makeTransport: @escaping (TransportChoice) -> Transport = CLIRunner.defaultTransport,
+    public init(makeTransport: @escaping (TransportChoice, ((String) -> Void)?) -> Transport = CLIRunner.defaultTransport,
                 listDevices: @escaping () -> [DeviceInfo] = DeviceDiscovery.listRazerDevices,
                 sleep: @escaping (UInt32) -> Void = { _ = usleep($0) },
                 out: @escaping (String) -> Void = { print($0) },
@@ -21,11 +22,12 @@ public struct CLIRunner {
         self.err = err
     }
 
-    public static func defaultTransport(_ choice: TransportChoice) -> Transport {
+    public static func defaultTransport(_ choice: TransportChoice, log: ((String) -> Void)?) -> Transport {
+        func wrap(_ t: Transport) -> Transport { log.map { LoggingTransport(t, log: $0) } ?? t }
         switch choice {
-        case .usb: return USBTransport()
-        case .hid: return HIDTransport()
-        case .auto: return FallbackTransport([USBTransport(), HIDTransport()])
+        case .usb: return wrap(USBTransport())
+        case .hid: return wrap(HIDTransport())
+        case .auto: return FallbackTransport([wrap(USBTransport()), wrap(HIDTransport())], log: log)
         }
     }
 
@@ -59,7 +61,13 @@ public struct CLIRunner {
 
     private func apply(color: RGB?, brightness: UInt8?, options: CLIOptions) -> Int32 {
         let dryRun = DryRunTransport()
-        let transport: Transport = options.dryRun ? dryRun : makeTransport(options.transport)
+        let log: ((String) -> Void)? = options.verbose ? err : nil
+        let transport: Transport
+        if options.dryRun {
+            transport = log.map { LoggingTransport(dryRun, log: $0) } ?? dryRun
+        } else {
+            transport = makeTransport(options.transport, log)
+        }
         let keyboard = RazerKeyboard(transport: transport, sleep: options.dryRun ? { _ in } : sleep)
         do {
             if let brightness { try keyboard.setBrightness(brightness) }

@@ -26,6 +26,12 @@ import RazerProtocol
         #expect(o.dryRun)
         #expect(o.transport == .hid)
     }
+    @Test func verboseFlag() throws {
+        #expect(try parseArguments(["pink"]).verbose == false)
+        #expect(try parseArguments(["pink", "--verbose"]).verbose)
+        #expect(try parseArguments(["-v", "brightness", "10"]).verbose)
+        #expect(try parseArguments(["color", "FF0000", "--dry-run", "-v"]).verbose)
+    }
     @Test func listAndHelp() throws {
         #expect(try parseArguments(["list"]).command == .list)
         #expect(try parseArguments([]).command == .help)
@@ -38,6 +44,8 @@ import RazerProtocol
         ["brightness"], ["brightness", "101"], ["brightness", "-5"], ["brightness", "abc"],
         ["pink", "--brightness"], ["pink", "--brightness", "200"], ["pink", "--transport", "bluetooth"],
         ["pink", "--bogus"], ["pink", "extra"], ["list", "extra"],
+        ["brightness", "40", "--brightness", "90"], ["list", "--brightness", "50"],
+        ["list", "--transport", "usb"], ["list", "--dry-run"], ["list", "--verbose"],
     ])
     func rejectsBadInput(_ args: [String]) {
         #expect(throws: CLIParseError.self) { try parseArguments(args) }

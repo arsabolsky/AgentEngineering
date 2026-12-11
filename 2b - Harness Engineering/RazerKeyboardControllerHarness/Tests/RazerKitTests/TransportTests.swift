@@ -149,3 +149,43 @@ struct FakeInterface: Equatable { var size: Int; var number: Int? }
         #expect(!text.contains("plugged in"))
     }
 }
+
+@Suite struct LoggingTransportTests {
+    let request = RazerCommand.brightness(1)
+
+    @Test func keepsInnerNameAndLogsFramesAsHex() throws {
+        var lines: [String] = []
+        let inner = ScriptedTransport(name: "usb", responses: [reply(request, .success)])
+        let t = LoggingTransport(inner, log: { lines.append($0) })
+        #expect(t.name == "usb")
+        try t.sendFeatureReport(request.bytes)
+        _ = try t.receiveFeatureReport()
+        #expect(lines == ["[usb] send: " + request.bytes.hexString,
+                          "[usb] recv: " + reply(request, .success).hexString])
+        #expect(inner.sent == [request.bytes])
+    }
+
+    @Test func logsAndRethrowsErrors() {
+        var lines: [String] = []
+        let inner = ScriptedTransport(name: "hid", sendError: .deviceNotFound, receiveError: .echoMismatch)
+        let t = LoggingTransport(inner, log: { lines.append($0) })
+        #expect(throws: RazerError.deviceNotFound) { try t.sendFeatureReport(request.bytes) }
+        #expect(throws: RazerError.echoMismatch) { try t.receiveFeatureReport() }
+        #expect(lines == ["[hid] send: " + request.bytes.hexString,
+                          "[hid] error: \(RazerError.deviceNotFound)",
+                          "[hid] error: \(RazerError.echoMismatch)"])
+    }
+
+    @Test func forwardsFailoverCallsThroughFallback() throws {
+        var lines: [String] = []
+        let log: (String) -> Void = { lines.append($0) }
+        let a = LoggingTransport(ScriptedTransport(name: "usb", sendError: .deviceNotFound), log: log)
+        let b = LoggingTransport(ScriptedTransport(name: "hid", responses: [reply(request, .success)]), log: log)
+        let f = FallbackTransport([a, b], log: log)
+        try RazerKeyboard(transport: f, sleep: { _ in }).send(request)
+        #expect(lines.contains("[usb] error: \(RazerError.deviceNotFound)"))
+        #expect(lines.contains("auto: usb failed (\(RazerError.deviceNotFound)), trying hid"))
+        #expect(lines.contains("[hid] send: " + request.bytes.hexString))
+        #expect(f.name == "auto(hid)")
+    }
+}

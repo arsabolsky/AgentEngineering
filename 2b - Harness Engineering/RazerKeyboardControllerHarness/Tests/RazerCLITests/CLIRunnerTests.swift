@@ -14,7 +14,7 @@ final class FailingTransport: Transport {
 }
 
 func makeRunner(transport: @escaping () -> Transport, devices: [DeviceInfo] = [], capture: Capture) -> CLIRunner {
-    CLIRunner(makeTransport: { _ in transport() },
+    CLIRunner(makeTransport: { _, _ in transport() },
               listDevices: { devices },
               sleep: { _ in },
               out: { capture.out.append($0) },
@@ -84,4 +84,82 @@ func makeRunner(transport: @escaping () -> Transport, devices: [DeviceInfo] = []
         #expect(makeRunner(transport: { DryRunTransport() }, capture: c).run(["list"]) == 0)
         #expect(c.out == ["No Razer USB devices found."])
     }
+}
+
+@Suite struct VerboseAndTransportChoiceTests {
+    let request = RazerCommand.brightness(255)
+
+    func scripted() -> ScriptedTransportForCLI {
+        ScriptedTransportForCLI(name: "usb", response: reply(RazerCommand.brightness(255), .success))
+    }
+
+    func runner(_ choiceSink: ChoiceSink, _ t: Transport, capture: Capture) -> CLIRunner {
+        CLIRunner(makeTransport: { choice, log in
+                      choiceSink.choices.append(choice)
+                      choiceSink.logs.append(log != nil)
+                      return log.map { LoggingTransport(t, log: $0) } ?? t
+                  },
+                  listDevices: { [] }, sleep: { _ in },
+                  out: { capture.out.append($0) }, err: { capture.err.append($0) })
+    }
+
+    @Test func verboseLogsSendAndRecvToErr() {
+        let c = Capture(); let sink = ChoiceSink()
+        let code = runner(sink, scripted(), capture: c).run(["brightness", "100", "--verbose"])
+        #expect(code == 0)
+        #expect(sink.logs == [true])
+        #expect(c.err.contains("[usb] send: " + RazerCommand.brightness(255).bytes.hexString))
+        #expect(c.err.contains("[usb] recv: " + reply(RazerCommand.brightness(255), .success).hexString))
+    }
+
+    @Test func nonVerboseLogsNothing() {
+        let c = Capture(); let sink = ChoiceSink()
+        let code = runner(sink, scripted(), capture: c).run(["brightness", "100"])
+        #expect(code == 0)
+        #expect(sink.logs == [false])
+        #expect(c.err.isEmpty)
+    }
+
+    @Test func verboseLogsTransportErrors() {
+        let c = Capture(); let sink = ChoiceSink()
+        let code = runner(sink, FailingTransport(.permissionDenied), capture: c).run(["brightness", "10", "-v"])
+        #expect(code == 3)
+        #expect(c.err.contains { $0.hasPrefix("[failing] error: ") && $0.contains("Input Monitoring") })
+    }
+
+    @Test func verboseDryRunLogsFrames() {
+        let c = Capture(); let sink = ChoiceSink()
+        let code = runner(sink, DryRunTransport(), capture: c).run(["brightness", "100", "--dry-run", "--verbose"])
+        #expect(code == 0)
+        #expect(sink.choices.isEmpty)
+        #expect(c.err.contains("[dry-run] send: " + RazerCommand.brightness(255).bytes.hexString))
+    }
+
+    @Test func transportChoiceReachesMakeTransport() {
+        let c = Capture(); let sink = ChoiceSink()
+        _ = runner(sink, scripted(), capture: c).run(["brightness", "100", "--transport", "hid"])
+        #expect(sink.choices == [.hid])
+    }
+
+    @Test func defaultTransportChoiceIsAuto() {
+        let c = Capture(); let sink = ChoiceSink()
+        _ = runner(sink, scripted(), capture: c).run(["brightness", "100"])
+        #expect(sink.choices == [.auto])
+    }
+}
+
+final class ChoiceSink { var choices: [TransportChoice] = []; var logs: [Bool] = [] }
+
+func reply(_ request: RazerReport, _ status: ResponseStatus) -> [UInt8] {
+    var r = request
+    r.status = status.rawValue
+    return r.bytes
+}
+
+final class ScriptedTransportForCLI: Transport {
+    let name: String
+    let response: [UInt8]
+    init(name: String, response: [UInt8]) { self.name = name; self.response = response }
+    func sendFeatureReport(_ bytes: [UInt8]) throws {}
+    func receiveFeatureReport() throws -> [UInt8] { response }
 }
