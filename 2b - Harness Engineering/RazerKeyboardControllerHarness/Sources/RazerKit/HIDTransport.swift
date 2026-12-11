@@ -37,20 +37,26 @@ public final class HIDTransport: Transport {
         return (value as? NSNumber)?.intValue
     }
 
+    /// Picks the HID interface to use: the preferred one if it can carry a 90-byte feature
+    /// report, else any that can. Empty list means no device; no big-enough interface is a
+    /// distinct error so the user isn't told to plug the keyboard in.
+    static func chooseInterface<T>(_ items: [T], featureSize: (T) -> Int,
+                                   interfaceNumber: (T) -> Int?, preferred: Int) throws -> T {
+        guard !items.isEmpty else { throw RazerError.deviceNotFound }
+        let usable = items.filter { featureSize($0) >= RazerConstants.reportLength }
+        guard !usable.isEmpty else { throw RazerError.noUsableInterface(interfaces: items.count) }
+        return usable.first(where: { interfaceNumber($0) == preferred }) ?? usable[0]
+    }
+
     private func open() throws -> IOHIDDevice {
         if let device { return device }
         let mgr = IOHIDManagerCreate(kCFAllocatorDefault, IOOptionBits(kIOHIDOptionsTypeNone))
         let matching: [String: Any] = [kIOHIDVendorIDKey: vendorID, kIOHIDProductIDKey: productID]
         IOHIDManagerSetDeviceMatching(mgr, matching as CFDictionary)
         let all = (IOHIDManagerCopyDevices(mgr) as? Set<IOHIDDevice>) ?? []
-        let candidates = all
-            .filter { Self.maxFeatureReportSize($0) >= RazerConstants.reportLength }
-            .sorted { a, b in
-                let pa = Self.interfaceNumber(a) == preferredInterface
-                let pb = Self.interfaceNumber(b) == preferredInterface
-                return pa && !pb
-            }
-        guard let chosen = candidates.first else { throw RazerError.deviceNotFound }
+        let chosen = try Self.chooseInterface(Array(all), featureSize: Self.maxFeatureReportSize,
+                                              interfaceNumber: Self.interfaceNumber,
+                                              preferred: preferredInterface)
         let kr = IOHIDDeviceOpen(chosen, IOOptionBits(kIOHIDOptionsTypeNone))
         guard kr == 0 else { throw RazerError.from(ioReturn: kr) }
         manager = mgr
@@ -60,7 +66,7 @@ public final class HIDTransport: Transport {
 
     public func sendFeatureReport(_ bytes: [UInt8]) throws {
         guard bytes.count == RazerConstants.reportLength else {
-            throw RazerError.ioFailure(Int32(bitPattern: 0xE00002C2)) // kIOReturnBadArgument
+            throw RazerError.ioFailure(RazerError.kIOReturnBadArgument)
         }
         let dev = try open()
         // Report ID 0: pass the 90 payload bytes with no leading ID byte.

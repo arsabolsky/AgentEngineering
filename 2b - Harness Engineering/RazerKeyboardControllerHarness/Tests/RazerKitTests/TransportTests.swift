@@ -115,3 +115,37 @@ import RazerProtocol
         #expect(RazerError.badResponse(0x05).description.contains("not supported"))
     }
 }
+
+struct FakeInterface: Equatable { var size: Int; var number: Int? }
+
+@Suite struct HIDInterfaceChoiceTests {
+    func choose(_ items: [FakeInterface], preferred: Int = 1) throws -> FakeInterface {
+        try HIDTransport.chooseInterface(items, featureSize: \.size, interfaceNumber: \.number, preferred: preferred)
+    }
+
+    @Test func emptyListIsNotFound() {
+        #expect(throws: RazerError.deviceNotFound) { try choose([]) }
+    }
+
+    @Test func noLargeEnoughInterfaceIsNoUsableInterface() {
+        let items = [FakeInterface(size: 8, number: 0), FakeInterface(size: 0, number: 1)]
+        #expect(throws: RazerError.noUsableInterface(interfaces: 2)) { try choose(items) }
+    }
+
+    @Test func prefersPreferredInterface() throws {
+        let items = [FakeInterface(size: 90, number: 0), FakeInterface(size: 90, number: 1)]
+        #expect(try choose(items) == items[1])
+    }
+
+    @Test func fallsBackToAnyLargeEnoughInterface() throws {
+        let items = [FakeInterface(size: 8, number: 1), FakeInterface(size: 91, number: 2)]
+        #expect(try choose(items) == items[1])
+    }
+
+    @Test func noUsableInterfaceDescriptionIsSpecific() {
+        let text = RazerError.noUsableInterface(interfaces: 3).description
+        #expect(text.contains("3 HID interface"))
+        #expect(text.contains("--transport usb"))
+        #expect(!text.contains("plugged in"))
+    }
+}

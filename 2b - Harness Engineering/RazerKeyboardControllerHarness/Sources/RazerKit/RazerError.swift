@@ -7,6 +7,10 @@ public enum RazerError: Error, Equatable, CustomStringConvertible {
     case badResponse(UInt8)
     case echoMismatch
     case invalidResponseLength(Int)
+    case noUsableInterface(interfaces: Int)
+
+    static let kIOReturnBadArgument = Int32(bitPattern: 0xE00002C2)
+    static let kIOReturnUnderrun = Int32(bitPattern: 0xE00002E7)
 
     /// Maps IOKit `IOReturn` codes to errors.
     public static func from(ioReturn code: Int32) -> RazerError {
@@ -38,6 +42,8 @@ public enum RazerError: Error, Equatable, CustomStringConvertible {
             return "Keyboard reply did not match the command sent."
         case .invalidResponseLength(let n):
             return "Keyboard reply had \(n) bytes, expected 90."
+        case .noUsableInterface(let n):
+            return "Found the Razer Cynosa Chroma (\(n) HID interface(s)) but none exposes a 90-byte feature report. Try --transport usb."
         }
     }
 }
