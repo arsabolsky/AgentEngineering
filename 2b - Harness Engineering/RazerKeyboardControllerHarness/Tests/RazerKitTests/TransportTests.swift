@@ -3,45 +3,89 @@ import RazerProtocol
 @testable import RazerKit
 
 @Suite struct FallbackTransportTests {
-    let frame = RazerCommand.brightness(1).bytes
+    let request = RazerCommand.brightness(1)
+
+    func keyboard(_ f: FallbackTransport) -> RazerKeyboard {
+        RazerKeyboard(transport: f, sleep: { _ in })
+    }
 
     @Test func usesFirstWorkingTransportAndSticksWithIt() throws {
         let a = ScriptedTransport(name: "a", sendError: .deviceNotFound)
-        let b = ScriptedTransport(name: "b")
+        let b = ScriptedTransport(name: "b", responses: [reply(request, .success), reply(request, .success)])
         let f = FallbackTransport([a, b])
+        let kb = keyboard(f)
         #expect(f.name == "auto")
-        try f.sendFeatureReport(frame)
-        try f.sendFeatureReport(frame)
+        try kb.send(request)
+        try kb.send(request)
         #expect(b.sent.count == 2)
         #expect(f.name == "auto(b)")
         #expect(f.active === b)
     }
 
+    @Test func receiveFailureOnFirstFallsBackToSecond() throws {
+        let a = ScriptedTransport(name: "a", receiveError: .ioFailure(1))
+        let b = ScriptedTransport(name: "b", responses: [reply(request, .success)])
+        let f = FallbackTransport([a, b])
+        try keyboard(f).send(request)
+        #expect(a.sent.count == 1)
+        #expect(b.sent.count == 1)
+        #expect(f.name == "auto(b)")
+    }
+
+    @Test func garbageRepliesFallBackToSecond() throws {
+        let other = RazerCommand.staticColor(.pink)
+        let a = ScriptedTransport(name: "a", responses: Array(repeating: reply(other, .success), count: 5))
+        let b = ScriptedTransport(name: "b", responses: [reply(request, .success)])
+        let f = FallbackTransport([a, b])
+        try keyboard(f).send(request)
+        #expect(a.sent.count == 5)
+        #expect(b.sent.count == 1)
+        #expect(f.name == "auto(b)")
+    }
+
     @Test func allNotFoundMeansNotFound() {
         let f = FallbackTransport([ScriptedTransport(sendError: .deviceNotFound),
                                    ScriptedTransport(sendError: .deviceNotFound)])
-        #expect(throws: RazerError.deviceNotFound) { try f.sendFeatureReport(frame) }
+        #expect(throws: RazerError.deviceNotFound) { try keyboard(f).send(request) }
     }
 
     @Test func emptyFallbackIsNotFound() {
-        #expect(throws: RazerError.deviceNotFound) { try FallbackTransport([]).sendFeatureReport(frame) }
+        #expect(throws: RazerError.deviceNotFound) { try keyboard(FallbackTransport([])).send(request) }
     }
 
     @Test func prefersInformativeError() {
         let f = FallbackTransport([ScriptedTransport(sendError: .permissionDenied),
                                    ScriptedTransport(sendError: .deviceNotFound)])
-        #expect(throws: RazerError.permissionDenied) { try f.sendFeatureReport(frame) }
+        #expect(throws: RazerError.permissionDenied) { try keyboard(f).send(request) }
     }
 
-    @Test func receiveBeforeSendIsNotFound() {
-        #expect(throws: RazerError.deviceNotFound) { try FallbackTransport([ScriptedTransport()]).receiveFeatureReport() }
+    @Test func noFailoverAfterCommit() throws {
+        let a = ScriptedTransport(name: "a", responses: [reply(request, .success)])
+        let b = ScriptedTransport(name: "b", responses: [reply(request, .success)])
+        let f = FallbackTransport([a, b])
+        let kb = keyboard(f)
+        try kb.send(request)
+        a.receiveError = .ioFailure(7)
+        #expect(throws: RazerError.ioFailure(7)) { try kb.send(request) }
+        #expect(b.sent.isEmpty)
+        #expect(f.active === a)
     }
 
-    @Test func receiveGoesToActiveTransport() throws {
-        let b = ScriptedTransport(name: "b", responses: [frame])
-        let f = FallbackTransport([ScriptedTransport(sendError: .deviceNotFound), b])
-        try f.sendFeatureReport(frame)
-        #expect(try f.receiveFeatureReport() == frame)
+    @Test func failoverIsLogged() throws {
+        var lines: [String] = []
+        let a = ScriptedTransport(name: "usb", sendError: .deviceNotFound)
+        let b = ScriptedTransport(name: "hid", responses: [reply(request, .success)])
+        let f = FallbackTransport([a, b], log: { lines.append($0) })
+        try keyboard(f).send(request)
+        #expect(lines == ["auto: usb failed (\(RazerError.deviceNotFound)), trying hid"])
+    }
+
+    @Test func sendAndReceiveDelegateToCurrentCandidate() throws {
+        let a = ScriptedTransport(name: "a", responses: [request.bytes])
+        let f = FallbackTransport([a])
+        try f.sendFeatureReport(request.bytes)
+        #expect(try f.receiveFeatureReport() == request.bytes)
+        #expect(f.active == nil)   // not committed until a transaction succeeds
     }
 }
 

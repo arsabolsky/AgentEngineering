@@ -8,16 +8,20 @@ final class ScriptedTransport: Transport {
     var sent: [[UInt8]] = []
     var responses: [[UInt8]]
     var sendError: RazerError?
+    var receiveError: RazerError?
 
-    init(name: String = "scripted", responses: [[UInt8]] = [], sendError: RazerError? = nil) {
+    init(name: String = "scripted", responses: [[UInt8]] = [], sendError: RazerError? = nil,
+         receiveError: RazerError? = nil) {
         self.name = name; self.responses = responses; self.sendError = sendError
+        self.receiveError = receiveError
     }
     func sendFeatureReport(_ bytes: [UInt8]) throws {
         if let sendError { throw sendError }
         sent.append(bytes)
     }
     func receiveFeatureReport() throws -> [UInt8] {
-        responses.isEmpty ? [] : responses.removeFirst()
+        if let receiveError { throw receiveError }
+        return responses.isEmpty ? [] : responses.removeFirst()
     }
 }
 

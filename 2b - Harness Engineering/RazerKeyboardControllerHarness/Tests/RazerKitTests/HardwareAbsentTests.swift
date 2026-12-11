@@ -20,7 +20,7 @@ struct HardwareAbsentTests {
 
     @Test func autoTransportReportsNotFound() {
         let auto = FallbackTransport([USBTransport(), HIDTransport()])
-        #expect(throws: RazerError.deviceNotFound) { try auto.sendFeatureReport(frame) }
+        #expect(throws: RazerError.deviceNotFound) { try RazerKeyboard(transport: auto, sleep: { _ in }).send(RazerCommand.brightness(255)) }
     }
 
     @Test func receiveWithoutDeviceReportsNotFound() {

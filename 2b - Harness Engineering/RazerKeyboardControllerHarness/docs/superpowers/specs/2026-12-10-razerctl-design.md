@@ -82,11 +82,16 @@ SwiftPM package, macOS 13+, Swift tools 6.0.
     feature report size ≥ 90, opens with `kIOHIDOptionsTypeNone`, and uses
     `IOHIDDeviceSetReport` / `IOHIDDeviceGetReport` with report ID 0 and the
     90 bytes.
-  - `FallbackTransport([Transport])`: transports open lazily on first send.
-    On the first send it tries each transport in order and keeps the first
-    that succeeds, recorded as `activeName`. If every transport throws
-    `deviceNotFound`, it throws `deviceNotFound`; otherwise it rethrows the
-    most informative error, i.e. the first one that isn't `deviceNotFound`.
+  - `FallbackTransport([Transport])`: transports open lazily on first use.
+    **Amended 2026-12-10 after final review.** A candidate is committed only
+    after a full successful transaction (send, wait, receive, valid OK reply,
+    including the per-transaction retries), not after the first successful send.
+    If a transaction on an uncommitted candidate fails with any error,
+    `RazerKeyboard` reruns the whole transaction on the next candidate (via the
+    `FailoverTransport` protocol). If every candidate fails, it throws
+    `deviceNotFound` only if all failed with `deviceNotFound`; otherwise the
+    first error that isn't `deviceNotFound`. Once committed, errors propagate
+    with no further failover.
   - `RazerKeyboard(transport:, sleeper:)`: `setStaticColor`, `setBrightness`.
     Runs the send → wait → receive → validate → retry loop. The sleeper is
     injectable, so tests don't actually sleep.

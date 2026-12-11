@@ -24,8 +24,26 @@ public final class RazerKeyboard {
     }
 
     /// Transport errors are thrown immediately; bad, mismatched or short replies are retried.
+    ///
+    /// With a `FailoverTransport`, a transaction that fails on a not-yet-committed candidate is
+    /// rerun in full on the next candidate.
     @discardableResult
     public func send(_ request: RazerReport) throws -> RazerReport {
+        let failover = transport as? FailoverTransport
+        while true {
+            do {
+                let response = try transact(request)
+                failover?.transactionSucceeded()
+                return response
+            } catch {
+                guard let failover else { throw error }
+                if failover.failover(after: error) { continue }
+                throw failover.isCommitted ? error : failover.exhaustedError
+            }
+        }
+    }
+
+    private func transact(_ request: RazerReport) throws -> RazerReport {
         let frame = request.bytes
         var lastError = RazerError.echoMismatch
         for attempt in 1...Self.maxAttempts {
